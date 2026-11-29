@@ -1,0 +1,99 @@
+<main class="called-form">
+  <h1>{{ editando ? 'Editar chamado' : 'Novo chamado' }}</h1>
+  <p *ngIf="carregando">Carregando dados...</p>
+  <p *ngIf="erro" role="alert">{{ erro }}</p>
+
+  <p *ngIf="!carregando && editando && status === 'FECHADO'" class="warning">
+    Chamados fechados são somente leitura e não podem ser editados.
+  </p>
+  <form *ngIf="!carregando && !(editando && status === 'FECHADO')" (ngSubmit)="salvar()">
+    <label>
+      Data e hora do acionamento
+      <input
+        name="dataHoraAcionamento"
+        type="datetime-local"
+        [(ngModel)]="dataHoraAcionamento"
+        required
+        (ngModelChange)="incidente = null">
+    </label>
+
+    <label>
+      Especialidade
+      <select
+        name="especialidadeId"
+        [(ngModel)]="especialidadeId"
+        required
+        (ngModelChange)="incidente = null">
+        <option [ngValue]="null" disabled>Selecione uma especialidade</option>
+        <option *ngFor="let especialidade of especialidades" [ngValue]="especialidade.id">
+          {{ especialidade.nome }}
+        </option>
+      </select>
+    </label>
+
+    <div class="plantonista" aria-live="polite">
+      <strong>Plantonista escalado</strong>
+      <span *ngIf="escalasElegiveis.length">{{ escalasElegiveis[0].funcionarioNome }}</span>
+      <span *ngIf="!escalasElegiveis.length" class="warning">
+        Nenhum plantonista encontrado para este horário e especialidade.
+      </span>
+    </div>
+
+    <label>
+      Motivo
+      <textarea name="motivo" [(ngModel)]="motivo" required maxlength="2000" rows="4"></textarea>
+    </label>
+
+    <label>
+      Número do incidente (opcional)
+      <input
+        name="numeroIncidente"
+        [(ngModel)]="numeroIncidente"
+        pattern="INC[0-9]+"
+        placeholder="INC0010001"
+        (ngModelChange)="incidente = null">
+    </label>
+
+    <div class="servicenow-actions">
+      <button type="button" (click)="consultarIncidente()" [disabled]="integrando || !numeroIncidente">
+        Consultar incidente
+      </button>
+      <button type="button" (click)="criarIncidente()" [disabled]="integrando || !motivo.trim()">
+        {{ integrando ? 'Conectando...' : 'Criar incidente no ServiceNow' }}
+      </button>
+      <button
+        *ngIf="incidente?.sysId"
+        type="button"
+        (click)="atualizarIncidente()"
+        [disabled]="integrando || !motivo.trim()">
+        Atualizar incidente no ServiceNow
+      </button>
+    </div>
+
+    <section *ngIf="incidente" class="incident-result">
+      <p *ngIf="incidente.disponivel; else serviceNowUnavailable">
+        {{ incidente.numero }} — {{ incidente.descricaoResumida }} · {{ incidente.estado }}
+      </p>
+      <ng-template #serviceNowUnavailable>
+        <p class="warning">Integração indisponível no momento.</p>
+      </ng-template>
+    </section>
+
+    <label *ngIf="editando">
+      Status atual
+      <select name="status" [(ngModel)]="status" disabled>
+        <option value="ABERTO">Aberto</option>
+        <option value="EM_ANDAMENTO">Em andamento</option>
+        <option value="FECHADO">Fechado</option>
+      </select>
+      <small>Altere o status pelos controles da tela de detalhes.</small>
+    </label>
+
+    <div class="form-actions">
+      <a routerLink="/navbar/chamados">Cancelar</a>
+      <button type="submit" [disabled]="salvando || !escalasElegiveis.length">
+        {{ salvando ? 'Salvando...' : 'Salvar chamado' }}
+      </button>
+    </div>
+  </form>
+</main>

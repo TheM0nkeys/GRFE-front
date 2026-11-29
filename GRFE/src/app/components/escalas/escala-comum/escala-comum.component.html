@@ -1,0 +1,39 @@
+<main class="escala-list">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">PLANEJAMENTO OPERACIONAL</p>
+      <h1>Escalas de plantão</h1>
+      <p class="subtitle">Consulte os profissionais de sobreaviso por especialidade e período.</p>
+    </div>
+    <button class="button-outline" type="button" (click)="carregarEscalas()" [disabled]="carregando">
+      <i class="fa-solid fa-rotate" aria-hidden="true"></i> Atualizar
+    </button>
+  </header>
+
+  <p *ngIf="carregando" class="state-message">Carregando escalas...</p>
+  <p *ngIf="erro" class="state-message state-error" role="alert">{{ erro }}</p>
+  <div class="empty-state" *ngIf="!carregando && !erro && !escalas.length">
+    <span><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i></span>
+    <h2>Nenhuma escala encontrada</h2>
+    <p>As escalas cadastradas aparecerão aqui.</p>
+  </div>
+
+  <section class="scale-grid" *ngIf="escalas.length">
+    <article *ngFor="let escala of escalas" class="scale-card">
+      <header>
+        <span class="specialty-icon"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></span>
+        <span class="scale-label">PLANTÃO</span>
+      </header>
+      <h2>{{ escala.especialidadeNome }}</h2>
+      <div class="employee">
+        <span class="employee-avatar">{{ escala.funcionarioNome.charAt(0) }}</span>
+        <div><small>Plantonista</small><strong>{{ escala.funcionarioNome }}</strong></div>
+      </div>
+      <div class="time-range">
+        <div><span class="time-dot start"></span><div><small>Início</small><strong>{{ escala.dataHoraInicio | date:"dd/MM/yyyy 'às' HH:mm" }}</strong></div></div>
+        <div class="time-line"></div>
+        <div><span class="time-dot end"></span><div><small>Fim</small><strong>{{ escala.dataHoraFim | date:"dd/MM/yyyy 'às' HH:mm" }}</strong></div></div>
+      </div>
+    </article>
+  </section>
+</main>

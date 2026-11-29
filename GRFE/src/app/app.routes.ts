@@ -1,31 +1,44 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './components/layout/login/login.component';
-import { NavbarComponent } from './components/layout/navbar/navbar.component';
-import { DashGeralComponent } from './components/layout/dash-geral/dash-geral.component';
-import { UserListComponent } from './components/layout/admin/user-list/user-list.component';
-import { GerenciadorAdminComponent } from './components/layout/admin/gerenciador-admin/gerenciador-admin.component';
-import { ChamadosListComponent } from './components/layout/chamados/chamados-list/chamados-list.component';
-import { ChamadoViewComponent } from './components/layout/chamado/chamado-view/chamado-view.component';
-import { ChamadoDetailComponent } from './components/layout/chamado/chamado-detail/chamado-detail.component';
-import { RelatoriosComponent } from './components/layout/relatorios/relatorios/relatorios.component';
-import { RelatoriosChartsComponent } from './components/layout/relatorios/relatorios-charts/relatorios-charts.component';
-//falta terminar o roteamento
-//e depois de fazer o roteamento, fazer o routeGuard
+import { LoginComponent } from './components/login/login.component';
+import { CadastrosComponent } from './components/cadastros/cadastros.component';
+import { MenuNavegacaoComponent } from './components/conteudoComplementar/menu-navegacao/menu-navegacao.component';
+import { DashboardComponent } from './components/dashboard/dashboard.component';
+import { ChamadoListComponent } from './components/chamados/chamado-list/chamado-list.component';
+import { ChamadoDetailComponent } from './components/chamados/chamado-detail/chamado-detail.component';
+import { ChamadoFormComponent } from './components/chamados/chamado-form/chamado-form.component';
+import { RelatorioDashboardComponent } from './components/relatorios/relatorio-dashboard/relatorio-dashboard.component';
+import { UsuariosComponent } from './components/usuarios/usuarios.component';
+import { EscalaComumComponent } from './components/escalas/escala-comum/escala-comum.component';
+import { MinhaContaComponent } from './components/minha-conta/minha-conta.component';
+import { adminGuard, authGuard } from './service/auth.guard';
+
 export const routes: Routes = [
-  {path: '', redirectTo: 'login', pathMatch: 'full'},
-  {path: 'login', component: LoginComponent},
-  {path: 'navbar', component: NavbarComponent/*, canActivate: [roleGuard]*/, children: [
-      {path: 'dashboard', component: DashGeralComponent},
-      {path: 'users', component: UserListComponent},
-      {path: 'admin', component: GerenciadorAdminComponent},
-      {path: 'chamados', component: ChamadoViewComponent, children: [
-        {path: '', component: ChamadosListComponent},
-        {path: 'novo', component: ChamadoDetailComponent},
-        {path: ':id', component: ChamadoDetailComponent}
-      ]},
-      {path: 'relatorios', component: RelatoriosComponent, children: [
-        {path: '', component: RelatoriosChartsComponent}
-      ]}
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: 'login', component: LoginComponent },
+  {
+    path: 'navbar',
+    component: MenuNavegacaoComponent,
+    canActivateChild: [authGuard],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: DashboardComponent },
+      { path: 'chamados', component: ChamadoListComponent },
+      { path: 'chamados/novo', component: ChamadoFormComponent },
+      { path: 'chamados/:id/editar', component: ChamadoFormComponent },
+      { path: 'chamados/:id', component: ChamadoDetailComponent },
+      { path: 'relatorios', component: RelatorioDashboardComponent },
+      { path: 'minha-conta', component: MinhaContaComponent },
+      {
+        path: 'admin/manipular',
+        component: CadastrosComponent,
+        canActivate: [adminGuard],
+        data: { modoEdicao: true }
+      },
+      { path: 'usuarios', component: UsuariosComponent, canActivate: [adminGuard] },
+      { path: 'admin', component: CadastrosComponent },
+      { path: 'escalas', component: EscalaComumComponent }
     ]
-  }
+  },
+  { path: 'cadastro', component: CadastrosComponent, canActivate: [authGuard] },
+  { path: '**', redirectTo: 'login' }
 ];

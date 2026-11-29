@@ -1,14 +1,15 @@
-export type PerfilUsuario = 'Administrador' | 'Usuário';
+export type RoleUsuario = 'ROLE_ADMIN' | 'ROLE_USUARIO';
+
+export interface LoginRequest {
+  login: string;
+  senha: string;
+}
 
 export interface Usuario {
-  id?: number;
-  nome: string;
-  iniciais: string;
-  email: string;
-  perfil: PerfilUsuario;
-  setor?: string;
-  especialidade?: string;
-  especialidadeId?: number | null;
-  matricula?: string;
-  especialidadeIds?: number[];
+  login: string;
+  role: RoleUsuario;
+}
+
+export interface LoginResponse extends Usuario {
+  token: string;
 }
