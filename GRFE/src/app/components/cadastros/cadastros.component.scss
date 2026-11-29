@@ -17,6 +17,13 @@ button { border: 0; cursor: pointer; font: inherit; }
 .editor { display: grid; gap: 16px; }
 label { display: grid; gap: 7px; color: #40516b; font-size: 13px; font-weight: 700; }
 input, select, textarea { width: 100%; border: 1px solid #cfd8e5; border-radius: 4px; padding: 11px 12px; color: #17243a; background: #fff; font: inherit; }
+.specialty-field { min-width: 0; margin: 0; padding: 12px; border: 1px solid #cfd8e5; border-radius: 4px; }
+.specialty-field legend { padding: 0 5px; color: #40516b; font-size: 13px; font-weight: 700; }
+.specialty-options { display: grid; gap: 8px; max-height: 220px; overflow-y: auto; }
+.specialty-option { display: flex; grid-template-columns: auto 1fr; align-items: flex-start; gap: 9px; font-weight: 400; }
+.specialty-option input { width: auto; margin: 2px 0 0; accent-color: #0d806d; }
+.specialty-option small { margin-top: 3px; }
+.form-hint { margin: 0; font-size: 13px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .records { min-height: 320px; }
 .count { padding: 8px 11px; color: #0d806d; background: #e6f4f0; border-radius: 18px; font-size: 12px; font-weight: 800; white-space: nowrap; }
