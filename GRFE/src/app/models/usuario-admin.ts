@@ -14,7 +14,3 @@ export interface CriarUsuarioRequest {
   role: PerfilUsuario;
   funcionarioId: number;
 }
-
-export interface RedefinirSenhaUsuarioRequest {
-  novaSenha: string;
-}

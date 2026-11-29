@@ -1,7 +1,7 @@
 <main class="usuarios-page">
   <header>
     <div>
-      <p class="eyebrow">ADMINISTRAÇÃO</p>
+      <p class="eyebrow">CONTAS E ESPECIALIDADES</p>
       <h1>Usuários</h1>
     </div>
     <button type="button" (click)="carregar()" [disabled]="carregando">Atualizar</button>
@@ -11,7 +11,7 @@
   <p *ngIf="mensagem" class="message success" role="status">{{ mensagem }}</p>
   <p *ngIf="carregando" role="status">Carregando usuários...</p>
 
-  <form class="create-user" (ngSubmit)="criar()">
+  <form *ngIf="ehAdmin" class="create-user" (ngSubmit)="criar()">
     <h2>Criar usuário</h2>
     <label>
       Login
@@ -63,30 +63,12 @@
       <div class="user-info">
         <strong>{{ usuario.login }}</strong>
         <span>{{ usuario.role === 'ADMIN' ? 'Administrador' : 'Usuário' }}</span>
-        <small>{{ nomeFuncionario(usuario) }}</small>
+        <small>Funcionário: {{ nomeFuncionario(usuario) }}</small>
+        <small>Especialidades: {{ especialidadesFuncionario(usuario) }}</small>
       </div>
-      <div class="user-actions">
-        <button type="button" (click)="iniciarRedefinicaoSenha(usuario.id)">Redefinir senha</button>
+      <div *ngIf="ehAdmin" class="user-actions">
         <button type="button" class="danger" (click)="excluir(usuario)">Excluir</button>
       </div>
-      <form
-        *ngIf="senhaEmEdicaoId === usuario.id"
-        class="reset-password"
-        (ngSubmit)="redefinirSenha(usuario.id)">
-        <label>
-          Nova senha
-          <input
-            name="novaSenha-{{ usuario.id }}"
-            [(ngModel)]="novaSenha"
-            type="password"
-            required
-            minlength="12"
-            maxlength="72"
-            autocomplete="new-password">
-        </label>
-        <button type="submit">Salvar senha</button>
-        <button type="button" class="secondary" (click)="senhaEmEdicaoId = null">Cancelar</button>
-      </form>
     </article>
   </section>
 </main>

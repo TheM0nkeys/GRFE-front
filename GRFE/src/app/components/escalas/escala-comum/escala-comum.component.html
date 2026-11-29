@@ -19,15 +19,15 @@
   </div>
 
   <section class="scale-grid" *ngIf="escalas.length">
-    <article *ngFor="let escala of escalas" class="scale-card">
+    <article *ngFor="let escala of escalasAgrupadas" class="scale-card">
       <header>
         <span class="specialty-icon"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></span>
         <span class="scale-label">PLANTÃO</span>
       </header>
       <h2>{{ escala.especialidadeNome }}</h2>
       <div class="employee">
-        <span class="employee-avatar">{{ escala.funcionarioNome.charAt(0) }}</span>
-        <div><small>Plantonista</small><strong>{{ escala.funcionarioNome }}</strong></div>
+        <span class="employee-avatar">{{ escala.funcionarios[0].charAt(0) }}</span>
+        <div><small>{{ escala.funcionarios.length > 1 ? 'Plantonistas' : 'Plantonista' }}</small><strong>{{ escala.funcionarios.join(', ') }}</strong></div>
       </div>
       <div class="time-range">
         <div><span class="time-dot start"></span><div><small>Início</small><strong>{{ escala.dataHoraInicio | date:"dd/MM/yyyy 'às' HH:mm" }}</strong></div></div>

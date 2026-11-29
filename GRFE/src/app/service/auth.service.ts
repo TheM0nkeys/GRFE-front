@@ -43,7 +43,8 @@ export class AuthService {
   }
 
   ehAdmin(): boolean {
-    return this.obterRole() === 'ROLE_ADMIN';
+    const role = this.obterRole();
+    return role === 'ROLE_ADMIN' || role === 'ADMIN';
   }
 
   limparToken(): void {

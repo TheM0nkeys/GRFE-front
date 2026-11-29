@@ -7,6 +7,7 @@
     <header class="detail-header">
       <h1>Detalhes do chamado</h1>
       <div class="detail-actions">
+        <a class="back-button" routerLink="/navbar/chamados">Voltar à lista</a>
         <a *ngIf="podeEditar" [routerLink]="['/navbar/chamados', dados.id, 'editar']">Editar</a>
         <button
           *ngIf="ehAdmin && dados.status === 'FECHADO'"
@@ -32,7 +33,7 @@
       <dt>Data do acionamento</dt><dd>{{ dados.dataHoraAcionamento }}</dd>
       <dt>Especialidade</dt><dd>{{ dados.especialidadeNome }}</dd>
       <dt>Plantonista</dt><dd>{{ dados.plantonistaNome }}</dd>
-      <dt>Responsável</dt><dd>{{ dados.usuarioResponsavelNome }}</dd>
+      <dt>Criado por</dt><dd>{{ dados.usuarioResponsavelNome }}</dd>
       <dt>Motivo</dt><dd>{{ dados.motivo }}</dd>
       <dt>Número do incidente</dt><dd>{{ dados.numeroIncidente || '—' }}</dd>
       <dt>Status</dt><dd>{{ dados.status }}</dd>

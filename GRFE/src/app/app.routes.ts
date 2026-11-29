@@ -34,7 +34,7 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         data: { modoEdicao: true }
       },
-      { path: 'usuarios', component: UsuariosComponent, canActivate: [adminGuard] },
+      { path: 'usuarios', component: UsuariosComponent },
       { path: 'admin', component: CadastrosComponent },
       { path: 'escalas', component: EscalaComumComponent }
     ]
