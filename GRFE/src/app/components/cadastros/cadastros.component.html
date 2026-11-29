@@ -2,7 +2,6 @@
   <header class="page-header">
     <div><span class="eyebrow">CONTROLE OPERACIONAL</span><h1>Gerenciador Administrativo</h1></div>
     <div>
-      <a *ngIf="ehAdmin && !podeManipular" routerLink="/navbar/admin/manipular">Gerenciar cadastros</a>
       <button type="button" class="refresh-button" (click)="carregarTudo()" [disabled]="carregando" aria-label="Atualizar dados">Atualizar</button>
     </div>
   </header>
@@ -35,8 +34,20 @@
       <ng-container *ngIf="aba === 'escalas'">
         <label>Início<input name="dataHoraInicio" type="datetime-local" [(ngModel)]="escala.dataHoraInicio" required></label>
         <label>Fim<input name="dataHoraFim" type="datetime-local" [(ngModel)]="escala.dataHoraFim" required></label>
-        <label>Especialidade<app-escolha-dropdown name="especialidadeId" [options]="especialidades" [selectedId]="escala.especialidadeId || null" placeholder="Pesquise uma especialidade" [required]="true" (selectedIdChange)="escala.especialidadeId = $event || 0"></app-escolha-dropdown></label>
-        <label>Funcionário<app-escolha-dropdown name="funcionarioId" [options]="funcionarios" [selectedId]="escala.funcionarioId || null" placeholder="Pesquise um funcionário" [required]="true" (selectedIdChange)="escala.funcionarioId = $event || 0"></app-escolha-dropdown></label>
+        <label>Especialidade<app-escolha-dropdown name="especialidadeId" [options]="especialidades" [selectedId]="escala.especialidadeId || null" placeholder="Pesquise uma especialidade" [required]="true" (selectedIdChange)="alterarEspecialidadeEscala($event)"></app-escolha-dropdown></label>
+        <fieldset class="specialty-field">
+          <legend>Funcionários da escala</legend>
+          <div class="specialty-options" *ngIf="funcionariosParaEscala.length">
+            <label class="specialty-option" *ngFor="let funcionario of funcionariosParaEscala">
+              <input
+                type="checkbox"
+                [checked]="funcionariosSelecionadosIds.includes(funcionario.id)"
+                (change)="alterarFuncionarioEscala(funcionario.id, $event)">
+              <span>{{ funcionario.nome }}<small>{{ funcionario.matricula }}</small></span>
+            </label>
+          </div>
+          <p *ngIf="!funcionariosParaEscala.length" class="form-hint">Selecione uma especialidade com funcionários vinculados.</p>
+        </fieldset>
       </ng-container>
       <ng-container *ngIf="aba === 'funcionarios'">
         <label>Nome<input name="funcionarioNome" [(ngModel)]="funcionario.nome" required></label>
@@ -63,21 +74,21 @@
       <div class="records-header"><div><span class="eyebrow">DADOS DO BACKEND</span><h2>{{ { divisoes: 'Divisões', departamentos: 'Departamentos', especialidades: 'Especialidades', funcionarios: 'Funcionários', escalas: 'Escalas' }[aba] }}</h2></div><span class="count">{{ aba === 'divisoes' ? divisoes.length : aba === 'departamentos' ? departamentos.length : aba === 'especialidades' ? especialidades.length : aba === 'funcionarios' ? funcionarios.length : escalas.length }} registros</span></div>
       <div class="empty" *ngIf="carregando">Carregando dados...</div>
       <div class="empty" *ngIf="!carregando && ((aba === 'divisoes' && !divisoes.length) || (aba === 'departamentos' && !departamentos.length) || (aba === 'especialidades' && !especialidades.length) || (aba === 'funcionarios' && !funcionarios.length) || (aba === 'escalas' && !escalas.length))">Nenhum registro retornado pelo backend.</div>
-      <ng-container *ngIf="aba === 'divisoes'"><div class="record" *ngFor="let item of divisoes"><div><strong>{{ item.nome }}</strong></div><div *ngIf="podeManipular" class="record-actions"><button type="button" (click)="editar(item)">Editar</button><button type="button" class="danger" (click)="excluir(item)">Excluir</button></div></div></ng-container>
+      <ng-container *ngIf="aba === 'divisoes'"><div class="record" *ngFor="let item of divisoes"><div><strong>{{ item.nome }}</strong></div><div *ngIf="podeManipular" class="record-actions"><button type="button" class="edit-button" (click)="editar(item)">Editar</button><button type="button" class="danger" (click)="excluir(item)">Excluir</button></div></div></ng-container>
       <ng-container *ngIf="aba === 'escalas'">
         <div class="record" *ngFor="let item of escalas">
           <div><strong>{{ item.especialidadeNome }}</strong><small>{{ item.funcionarioNome }} · {{ item.dataHoraInicio | date:'dd/MM/yyyy HH:mm' }} até {{ item.dataHoraFim | date:'dd/MM/yyyy HH:mm' }}</small></div>
-          <div *ngIf="podeManipular" class="record-actions"><button type="button" (click)="editar(item)">Editar</button><button type="button" class="danger" (click)="excluir(item)">Excluir</button></div>
+          <div *ngIf="podeManipular" class="record-actions"><button type="button" class="edit-button" (click)="editar(item)">Editar</button><button type="button" class="danger" (click)="excluir(item)">Excluir</button></div>
         </div>
       </ng-container>
       <ng-container *ngIf="aba === 'departamentos'">
-        <div class="record" *ngFor="let item of departamentos"><div><strong>{{ item.nome }}</strong><small>{{ item.divisaoNome }}</small></div><div *ngIf="podeManipular" class="record-actions"><button type="button" (click)="editar(item)">Editar</button><button type="button" class="danger" (click)="excluir(item)">Excluir</button></div></div>
+        <div class="record" *ngFor="let item of departamentos"><div><strong>{{ item.nome }}</strong><small>{{ item.divisaoNome }}</small></div><div *ngIf="podeManipular" class="record-actions"><button type="button" class="edit-button" (click)="editar(item)">Editar</button><button type="button" class="danger" (click)="excluir(item)">Excluir</button></div></div>
       </ng-container>
-      <ng-container *ngIf="aba === 'especialidades'"><div class="record" *ngFor="let item of especialidades"><div><strong>{{ item.nome }}</strong><small>{{ item.descricao || 'Sem descrição' }}</small></div><div *ngIf="podeManipular" class="record-actions"><button type="button" (click)="editar(item)">Editar</button><button type="button" class="danger" (click)="excluir(item)">Excluir</button></div></div></ng-container>
+      <ng-container *ngIf="aba === 'especialidades'"><div class="record" *ngFor="let item of especialidades"><div><strong>{{ item.nome }}</strong><small>{{ item.descricao || 'Sem descrição' }}</small></div><div *ngIf="podeManipular" class="record-actions"><button type="button" class="edit-button" (click)="editar(item)">Editar</button><button type="button" class="danger" (click)="excluir(item)">Excluir</button></div></div></ng-container>
       <ng-container *ngIf="aba === 'funcionarios'">
         <div class="record" *ngFor="let item of funcionarios">
           <div><strong>{{ item.nome }}</strong><small>{{ item.matricula }} · {{ item.email || 'Sem e-mail' }} · {{ item.especialidades.join(', ') }}</small></div>
-          <div *ngIf="podeManipular" class="record-actions"><button type="button" (click)="editar(item)">Editar</button><button type="button" class="danger" (click)="excluir(item)">Excluir</button></div>
+          <div *ngIf="podeManipular" class="record-actions"><button type="button" class="edit-button" (click)="editar(item)">Editar</button><button type="button" class="danger" (click)="excluir(item)">Excluir</button></div>
         </div>
       </ng-container>
     </section>

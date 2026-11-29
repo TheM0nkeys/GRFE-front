@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, Observable } from 'rxjs';
 import { ApiError } from '../../models/api-error';
 import { Departamento, DepartamentoRequest } from '../../models/departamento';
@@ -23,7 +22,7 @@ type RegistroCadastro = OpcaoCadastro | Escala;
 @Component({
   selector: 'app-cadastros',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, EscolhaDropdownComponent],
+  imports: [CommonModule, FormsModule, EscolhaDropdownComponent],
   templateUrl: './cadastros.component.html',
   styleUrl: './cadastros.component.scss'
 })
@@ -46,6 +45,7 @@ export class CadastrosComponent implements OnInit {
     especialidadeIds: []
   };
   funcionarioVinculosIndeterminados: string[] = [];
+  funcionariosSelecionadosIds: number[] = [];
   nome = '';
   descricao = '';
   divisaoId: number | null = null;
@@ -79,16 +79,13 @@ export class CadastrosComponent implements OnInit {
     private readonly cadastroService: CadastroService,
     private readonly escalaService: EscalaService,
     private readonly funcionarioService: FuncionarioService,
-    private readonly route: ActivatedRoute,
     authService: AuthService
   ) {
     this.ehAdmin = authService.ehAdmin();
+    this.podeManipular = this.ehAdmin;
   }
 
   ngOnInit(): void {
-    this.route.data.subscribe((dados) => {
-      this.podeManipular = dados['modoEdicao'] === true && this.ehAdmin;
-    });
     this.carregarTudo();
   }
 
@@ -125,34 +122,49 @@ export class CadastrosComponent implements OnInit {
       const inicio = this.formatarDataHora(this.escala.dataHoraInicio);
       const fim = this.formatarDataHora(this.escala.dataHoraFim);
       const especialidade = this.especialidades.find((item) => item.id === this.escala.especialidadeId);
-      const funcionario = this.funcionarios.find((item) => item.id === this.escala.funcionarioId);
       if (!inicio || !fim || fim <= inicio) {
         this.erro = 'A data e hora final da escala deve ser posterior à inicial.';
         return;
       }
-      if (!especialidade || !funcionario?.especialidades.includes(especialidade.nome)) {
-        this.erro = 'O funcionário selecionado precisa possuir a especialidade da escala.';
+      const funcionariosSelecionados = this.funcionariosSelecionadosIds
+        .map((id) => this.funcionarios.find((item) => item.id === id))
+        .filter((funcionario): funcionario is Funcionario => funcionario !== undefined);
+      if (!especialidade || !funcionariosSelecionados.length
+        || funcionariosSelecionados.length !== this.funcionariosSelecionadosIds.length
+        || funcionariosSelecionados.some((funcionario) => !funcionario.especialidades.includes(especialidade.nome))) {
+        this.erro = 'Selecione ao menos um funcionário que possua a especialidade da escala.';
         return;
       }
-      const sobreposicao = this.escalas.some((existente) =>
-        existente.id !== this.editandoId
-        && existente.especialidadeId === this.escala.especialidadeId
-        && existente.dataHoraInicio < fim
-        && existente.dataHoraFim > inicio
+      const sobreposicao = funcionariosSelecionados.some((funcionario) =>
+        this.escalas.some((existente) => {
+          if (existente.id === this.editandoId
+            || existente.especialidadeId !== this.escala.especialidadeId
+            || existente.dataHoraInicio >= fim
+            || existente.dataHoraFim <= inicio) {
+            return false;
+          }
+
+          const mesmoPeriodo = existente.dataHoraInicio === inicio && existente.dataHoraFim === fim;
+          return !mesmoPeriodo || existente.funcionarioId === funcionario.id;
+        })
       );
       if (sobreposicao) {
-        this.erro = 'Já existe uma escala sobreposta para esta especialidade.';
+        this.erro = 'Um dos funcionários selecionados já possui uma escala sobreposta para esta especialidade.';
         return;
       }
 
-      const dadosEscala: EscalaRequest = {
-        ...this.escala,
-        dataHoraInicio: inicio,
-        dataHoraFim: fim
-      };
-      const operacao = this.editandoId === null
-        ? this.escalaService.criar(dadosEscala)
-        : this.escalaService.atualizar(this.editandoId, dadosEscala);
+      const operacoes = funcionariosSelecionados.map((funcionario, indice) => {
+        const dadosEscala: EscalaRequest = {
+          ...this.escala,
+          dataHoraInicio: inicio,
+          dataHoraFim: fim,
+          funcionarioId: funcionario.id
+        };
+        return this.editandoId !== null && indice === 0
+          ? this.escalaService.atualizar(this.editandoId, dadosEscala)
+          : this.escalaService.criar(dadosEscala);
+      });
+      const operacao = operacoes.length === 1 ? operacoes[0] : forkJoin(operacoes);
       this.executarCrud(operacao);
       return;
     }
@@ -223,6 +235,7 @@ export class CadastrosComponent implements OnInit {
         especialidadeId: item.especialidadeId,
         funcionarioId: item.funcionarioId
       };
+      this.funcionariosSelecionadosIds = [item.funcionarioId];
       return;
     }
 
@@ -313,6 +326,27 @@ export class CadastrosComponent implements OnInit {
       especialidadeId: 0,
       funcionarioId: 0
     };
+    this.funcionariosSelecionadosIds = [];
+  }
+
+  alterarEspecialidadeEscala(id: number | null): void {
+    this.escala.especialidadeId = id ?? 0;
+    this.funcionariosSelecionadosIds = [];
+    this.escala.funcionarioId = 0;
+  }
+
+  alterarFuncionarioEscala(id: number, event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const ids = new Set(this.funcionariosSelecionadosIds);
+    if (event.target.checked) {
+      ids.add(id);
+    } else {
+      ids.delete(id);
+    }
+    this.funcionariosSelecionadosIds = [...ids];
   }
 
   alterarEspecialidadeFuncionario(id: number, event: Event): void {

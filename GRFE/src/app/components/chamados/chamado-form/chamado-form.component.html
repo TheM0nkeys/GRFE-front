@@ -7,6 +7,10 @@
     Chamados fechados são somente leitura e não podem ser editados.
   </p>
   <form *ngIf="!carregando && !(editando && status === 'FECHADO')" (ngSubmit)="salvar()">
+    <p class="creator-info">
+      Criado por <strong>{{ usuarioResponsavelNome || 'identificando usuário...' }}</strong>
+      <span *ngIf="editando"> · o responsável original será mantido</span>
+    </p>
     <label>
       Data e hora do acionamento
       <input

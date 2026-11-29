@@ -13,6 +13,8 @@ import { ChamadoService } from '../../../service/chamado.service';
 import { CadastroService } from '../../../service/cadastro-service.service';
 import { EscalaService } from '../../../service/escala.service';
 import { ServiceNowService } from '../../../service/service-now.service';
+import { AuthService } from '../../../service/auth.service';
+import { UsuarioService } from '../../../service/usuario.service';
 
 @Component({
   selector: 'app-chamado-form',
@@ -28,6 +30,8 @@ export class ChamadoFormComponent implements OnInit {
   escalas: Escala[] = [];
   dataHoraAcionamento = '';
   especialidadeId: number | null = null;
+  usuarioResponsavelId: number | null = null;
+  usuarioResponsavelNome = '';
   motivo = '';
   numeroIncidente = '';
   status: Chamado['status'] = 'ABERTO';
@@ -43,7 +47,9 @@ export class ChamadoFormComponent implements OnInit {
     private readonly chamadoService: ChamadoService,
     private readonly cadastroService: CadastroService,
     private readonly escalaService: EscalaService,
-    private readonly serviceNowService: ServiceNowService
+    private readonly serviceNowService: ServiceNowService,
+    private readonly usuarioService: UsuarioService,
+    private readonly authService: AuthService
   ) {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.id = Number.isInteger(id) && id > 0 ? id : null;
@@ -52,6 +58,7 @@ export class ChamadoFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.carregando = true;
+    this.usuarioResponsavelNome = this.authService.obterLogin() ?? '';
     forkJoin({
       especialidades: this.cadastroService.listarEspecialidades(),
       escalas: this.escalaService.listar()
@@ -60,7 +67,7 @@ export class ChamadoFormComponent implements OnInit {
         this.especialidades = especialidades;
         this.escalas = escalas;
         if (this.id === null) {
-          this.carregando = false;
+          this.identificarUsuarioResponsavel();
           return;
         }
 
@@ -68,6 +75,8 @@ export class ChamadoFormComponent implements OnInit {
           next: (chamado) => {
             this.dataHoraAcionamento = chamado.dataHoraAcionamento.slice(0, 16);
             this.especialidadeId = chamado.especialidadeId;
+            this.usuarioResponsavelId = chamado.usuarioResponsavelId;
+            this.usuarioResponsavelNome = chamado.usuarioResponsavelNome;
             this.motivo = chamado.motivo;
             this.numeroIncidente = chamado.numeroIncidente ?? '';
             this.status = chamado.status;
@@ -107,6 +116,10 @@ export class ChamadoFormComponent implements OnInit {
       this.erro = 'Chamados fechados são somente leitura.';
       return;
     }
+    if (!this.usuarioResponsavelId) {
+      this.erro = 'Não foi possível identificar o usuário responsável pelo chamado. Saia e entre novamente antes de tentar outra vez.';
+      return;
+    }
 
     const escala = this.escalasElegiveis[0];
     if (!escala) {
@@ -118,6 +131,7 @@ export class ChamadoFormComponent implements OnInit {
       dataHoraAcionamento: this.formatarDataHora(this.dataHoraAcionamento),
       especialidadeId: this.especialidadeId,
       plantonistaId: escala.funcionarioId,
+      usuarioResponsavelId: this.usuarioResponsavelId,
       motivo: this.motivo.trim(),
       numeroIncidente: this.numeroIncidente.trim() || null,
       status: this.editando ? this.status : 'ABERTO'
@@ -227,5 +241,32 @@ export class ChamadoFormComponent implements OnInit {
     const apiError = error.error as Partial<ApiError> | null;
     this.erro = apiError?.mensagem ?? error.message;
     this.carregando = false;
+  }
+
+  private identificarUsuarioResponsavel(): void {
+    const login = this.authService.obterLogin();
+    if (!login) {
+      this.carregando = false;
+      this.erro = 'Não foi possível identificar o usuário autenticado. Saia e entre novamente.';
+      return;
+    }
+
+    this.usuarioService.listar().subscribe({
+      next: (usuarios) => {
+        const usuarioAtual = usuarios.find((usuario) =>
+          usuario.login.toLocaleLowerCase() === login.toLocaleLowerCase()
+        );
+        if (!usuarioAtual) {
+          this.erro = 'A conta autenticada não foi encontrada na lista de usuários do backend.';
+          this.carregando = false;
+          return;
+        }
+
+        this.usuarioResponsavelId = usuarioAtual.funcionarioId;
+        this.usuarioResponsavelNome = usuarioAtual.funcionarioNome ?? usuarioAtual.login;
+        this.carregando = false;
+      },
+      error: (error: HttpErrorResponse) => this.mostrarErro(error)
+    });
   }
 }

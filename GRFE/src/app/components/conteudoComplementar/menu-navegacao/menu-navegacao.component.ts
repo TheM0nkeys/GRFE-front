@@ -12,13 +12,10 @@ import { AuthService } from '../../../service/auth.service';
 })
 export class MenuNavegacaoComponent {
   menuAberto = false;
-  readonly ehAdmin: boolean;
 
   @ViewChild('menuWrapper') menuWrapper!: ElementRef<HTMLElement>;
 
-  constructor(private readonly authService: AuthService) {
-    this.ehAdmin = authService.ehAdmin();
-  }
+  constructor(private readonly authService: AuthService) {}
 
   toggleMenu(): void {
     this.menuAberto = !this.menuAberto;
