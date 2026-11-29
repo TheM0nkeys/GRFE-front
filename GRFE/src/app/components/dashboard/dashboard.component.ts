@@ -38,4 +38,15 @@ export class DashboardComponent implements OnInit {
       }
     });
   }
+
+  itensPorTotal(dados: Record<string, number>): { nome: string; total: number }[] {
+    return Object.entries(dados)
+      .map(([nome, total]) => ({ nome, total }))
+      .sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome));
+  }
+
+  larguraBarra(total: number, dados: Record<string, number>): number {
+    const maiorTotal = Math.max(...Object.values(dados), 0);
+    return maiorTotal ? Math.max((total / maiorTotal) * 100, 4) : 0;
+  }
 }

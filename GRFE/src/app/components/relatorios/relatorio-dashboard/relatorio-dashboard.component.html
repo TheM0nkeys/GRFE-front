@@ -1,30 +1,90 @@
 <main class="report-page">
-  <header>
+  <header class="page-heading">
     <div>
-      <p class="eyebrow">RELATÓRIOS</p>
-      <h1>Acionamentos</h1>
+      <p class="eyebrow">ANÁLISE OPERACIONAL</p>
+      <h1>Relatórios de acionamentos</h1>
+      <p class="subtitle">Acompanhe o volume por período, equipe e plantonista.</p>
     </div>
-    <div class="report-actions">
-      <button type="button" (click)="carregar('semanal')" [disabled]="carregando">Últimos 7 dias</button>
-      <button type="button" (click)="carregar('mensal')" [disabled]="carregando">Mês atual</button>
-    </div>
+    <nav class="period-tabs" aria-label="Período do relatório">
+      <button type="button" [class.active]="tipoRelatorio === 'semanal'" (click)="carregar('semanal')" [disabled]="carregando">Últimos 7 dias</button>
+      <button type="button" [class.active]="tipoRelatorio === 'mensal'" (click)="carregar('mensal')" [disabled]="carregando">Mês atual</button>
+    </nav>
   </header>
 
-  <form (ngSubmit)="carregar('periodo')">
-    <label>Início<input name="dataInicio" type="datetime-local" [(ngModel)]="dataInicio" required></label>
-    <label>Fim<input name="dataFim" type="datetime-local" [(ngModel)]="dataFim" required></label>
-    <button type="submit" [disabled]="carregando">Consultar período</button>
+  <form class="period-form" (ngSubmit)="carregar('periodo')">
+    <div class="period-form-heading">
+      <span class="form-icon"><i class="fa-regular fa-calendar" aria-hidden="true"></i></span>
+      <div><h2>Período personalizado</h2><p>Escolha o intervalo para consultar os acionamentos.</p></div>
+    </div>
+    <label>
+      Data e hora inicial
+      <input name="dataInicio" type="datetime-local" [(ngModel)]="dataInicio" required>
+    </label>
+    <label>
+      Data e hora final
+      <input name="dataFim" type="datetime-local" [(ngModel)]="dataFim" required>
+    </label>
+    <button class="button-primary" type="submit" [disabled]="carregando">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Consultar período
+    </button>
   </form>
 
-  <p *ngIf="carregando">Carregando relatório...</p>
-  <p *ngIf="erro" role="alert">{{ erro }}</p>
+  <p *ngIf="carregando" class="state-message">Preparando relatório...</p>
+  <p *ngIf="erro" class="state-message state-error" role="alert">{{ erro }}</p>
 
-  <section *ngIf="relatorio as dados" class="report-content">
-    <p>Período: {{ dados.periodoInicio }} — {{ dados.periodoFim }}</p>
-    <h2>Total de acionamentos: {{ dados.totalAcionamentos }}</h2>
-    <section><h3>Por especialidade</h3><pre>{{ dados.porEspecialidade | json }}</pre></section>
-    <section><h3>Por plantonista</h3><pre>{{ dados.porPlantonista | json }}</pre></section>
-    <section><h3>Por divisão</h3><pre>{{ dados.porDivisao | json }}</pre></section>
-    <section><h3>Por departamento</h3><pre>{{ dados.porDepartamento | json }}</pre></section>
-  </section>
+  <ng-container *ngIf="relatorio as dados">
+    <section class="report-summary">
+      <article class="total-card">
+        <span class="summary-icon"><i class="fa-solid fa-phone-volume" aria-hidden="true"></i></span>
+        <div><p>Total de acionamentos</p><strong>{{ dados.totalAcionamentos }}</strong></div>
+      </article>
+      <div class="period-chip">
+        <span>PERÍODO ANALISADO</span>
+        <strong>{{ dados.periodoInicio | date:'dd/MM/yyyy HH:mm' }} — {{ dados.periodoFim | date:'dd/MM/yyyy HH:mm' }}</strong>
+      </div>
+    </section>
+
+    <section class="report-grid">
+      <article class="report-card">
+        <header><span class="card-icon"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></span><div><h2>Especialidades</h2><p>Acionamentos por especialidade</p></div></header>
+        <div class="ranking-list" *ngIf="itensPorTotal(dados.porEspecialidade).length; else noSpecialties">
+          <div class="ranking-item" *ngFor="let item of itensPorTotal(dados.porEspecialidade)">
+            <div class="ranking-label"><span>{{ item.nome }}</span><strong>{{ item.total }}</strong></div>
+            <div class="progress-track"><span [style.width.%]="larguraBarra(item.total, dados.porEspecialidade)"></span></div>
+          </div>
+        </div>
+        <ng-template #noSpecialties><p class="empty-state">Sem dados para este período.</p></ng-template>
+      </article>
+      <article class="report-card">
+        <header><span class="card-icon icon-purple"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span><div><h2>Plantonistas</h2><p>Acionamentos por profissional</p></div></header>
+        <div class="ranking-list" *ngIf="itensPorTotal(dados.porPlantonista).length; else noEmployees">
+          <div class="ranking-item" *ngFor="let item of itensPorTotal(dados.porPlantonista)">
+            <div class="ranking-label"><span>{{ item.nome }}</span><strong>{{ item.total }}</strong></div>
+            <div class="progress-track progress-purple"><span [style.width.%]="larguraBarra(item.total, dados.porPlantonista)"></span></div>
+          </div>
+        </div>
+        <ng-template #noEmployees><p class="empty-state">Sem dados para este período.</p></ng-template>
+      </article>
+      <article class="report-card">
+        <header><span class="card-icon icon-orange"><i class="fa-solid fa-building" aria-hidden="true"></i></span><div><h2>Divisões</h2><p>Acionamentos por divisão</p></div></header>
+        <div class="ranking-list" *ngIf="itensPorTotal(dados.porDivisao).length; else noDivisions">
+          <div class="ranking-item" *ngFor="let item of itensPorTotal(dados.porDivisao)">
+            <div class="ranking-label"><span>{{ item.nome }}</span><strong>{{ item.total }}</strong></div>
+            <div class="progress-track progress-orange"><span [style.width.%]="larguraBarra(item.total, dados.porDivisao)"></span></div>
+          </div>
+        </div>
+        <ng-template #noDivisions><p class="empty-state">Sem dados para este período.</p></ng-template>
+      </article>
+      <article class="report-card">
+        <header><span class="card-icon icon-green"><i class="fa-solid fa-sitemap" aria-hidden="true"></i></span><div><h2>Departamentos</h2><p>Acionamentos por departamento</p></div></header>
+        <div class="ranking-list" *ngIf="itensPorTotal(dados.porDepartamento).length; else noDepartments">
+          <div class="ranking-item" *ngFor="let item of itensPorTotal(dados.porDepartamento)">
+            <div class="ranking-label"><span>{{ item.nome }}</span><strong>{{ item.total }}</strong></div>
+            <div class="progress-track progress-green"><span [style.width.%]="larguraBarra(item.total, dados.porDepartamento)"></span></div>
+          </div>
+        </div>
+        <ng-template #noDepartments><p class="empty-state">Sem dados para este período.</p></ng-template>
+      </article>
+    </section>
+  </ng-container>
 </main>

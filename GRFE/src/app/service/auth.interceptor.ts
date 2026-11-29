@@ -1,20 +1,28 @@
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 import { AuthService } from './auth.service';
 import { API_BASE_URL } from './api.config';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  const token = inject(AuthService).obterToken();
+  const authService = inject(AuthService);
+  const router = inject(Router);
+  const token = authService.obterToken();
   const isLoginRequest = request.url === `${API_BASE_URL}/auth/login`;
   const isApiRequest = request.url === API_BASE_URL || request.url.startsWith(`${API_BASE_URL}/`);
+  const apiRequest = token && isApiRequest && !isLoginRequest
+    ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : request;
 
-  if (!token || !isApiRequest || isLoginRequest) {
-    return next(request);
-  }
+  return next(apiRequest).pipe(
+    catchError((error: unknown) => {
+      if (error instanceof HttpErrorResponse && error.status === 401 && isApiRequest && !isLoginRequest) {
+        authService.limparToken();
+        void router.navigate(['/login'], { queryParams: { sessionExpired: 'true' } });
+      }
 
-  return next(
-    request.clone({
-      setHeaders: { Authorization: `Bearer ${token}` }
+      return throwError(() => error);
     })
   );
 };

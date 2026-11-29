@@ -1,9 +1,33 @@
 <main class="called-detail">
   <p *ngIf="carregando">Carregando chamado...</p>
   <p *ngIf="erro" role="alert">{{ erro }}</p>
+  <p *ngIf="mensagem" role="status">{{ mensagem }}</p>
 
   <ng-container *ngIf="chamado as dados">
-    <h1>Detalhes do chamado</h1>
+    <header class="detail-header">
+      <h1>Detalhes do chamado</h1>
+      <div class="detail-actions">
+        <a *ngIf="podeEditar" [routerLink]="['/navbar/chamados', dados.id, 'editar']">Editar</a>
+        <button
+          *ngIf="ehAdmin && dados.status === 'FECHADO'"
+          type="button"
+          (click)="reabrir()"
+          [disabled]="salvando">
+          Reabrir chamado
+        </button>
+        <button
+          *ngIf="ehAdmin"
+          type="button"
+          class="danger"
+          [disabled]="salvando || historico.length > 0"
+          [title]="historico.length ? 'Chamados com histórico não podem ser excluídos.' : ''"
+          (click)="excluir()">
+          Excluir
+        </button>
+      </div>
+    </header>
+
+    <p *ngIf="ehAdmin && historico.length" class="hint">{{ mensagemExclusao }}</p>
     <dl>
       <dt>Data do acionamento</dt><dd>{{ dados.dataHoraAcionamento }}</dd>
       <dt>Especialidade</dt><dd>{{ dados.especialidadeNome }}</dd>
@@ -14,13 +38,37 @@
       <dt>Status</dt><dd>{{ dados.status }}</dd>
     </dl>
 
-    <section>
+    <section class="status-controls" *ngIf="transicoes[dados.status].length">
+      <h2>Atualizar status</h2>
+      <button
+        *ngFor="let proximoStatus of transicoes[dados.status]"
+        type="button"
+        (click)="atualizarStatus(proximoStatus)"
+        [disabled]="salvando">
+        {{ proximoStatus === 'EM_ANDAMENTO' ? 'Iniciar atendimento' : 'Fechar chamado' }}
+      </button>
+    </section>
+
+    <section class="history-section">
       <h2>Histórico</h2>
       <p *ngIf="!historico.length">Nenhum registro de histórico.</p>
-      <article *ngFor="let registro of historico">
+      <article *ngFor="let registro of historico" class="history-entry">
         <p>{{ registro.dataHora }} — {{ registro.autorNome }}</p>
         <p>{{ registro.comentario }}</p>
       </article>
+
+      <form *ngIf="dados.status !== 'FECHADO'" (ngSubmit)="adicionarComentario()">
+        <label for="comentario">Adicionar comentário</label>
+        <textarea
+          id="comentario"
+          name="comentario"
+          [(ngModel)]="comentario"
+          required
+          maxlength="2000"
+          rows="4"></textarea>
+        <button type="submit" [disabled]="salvando || !comentario.trim()">Adicionar ao histórico</button>
+      </form>
+      <p *ngIf="dados.status === 'FECHADO'" class="hint">Chamados fechados são somente leitura.</p>
     </section>
   </ng-container>
 </main>

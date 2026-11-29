@@ -6,6 +6,7 @@ import { API_BASE_URL } from './api.config';
 
 const TOKEN_STORAGE_KEY = 'grfe.auth.token';
 const ROLE_STORAGE_KEY = 'grfe.auth.role';
+const LOGIN_STORAGE_KEY = 'grfe.auth.login';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -17,6 +18,7 @@ export class AuthService {
       .pipe(tap((resposta) => {
         localStorage.setItem(TOKEN_STORAGE_KEY, resposta.token);
         localStorage.setItem(ROLE_STORAGE_KEY, resposta.role);
+        localStorage.setItem(LOGIN_STORAGE_KEY, resposta.login);
       }));
   }
 
@@ -26,6 +28,14 @@ export class AuthService {
 
   obterRole(): string | null {
     return localStorage.getItem(ROLE_STORAGE_KEY);
+  }
+
+  obterLogin(): string | null {
+    return localStorage.getItem(LOGIN_STORAGE_KEY);
+  }
+
+  alterarMinhaSenha(dados: { senhaAtual: string; novaSenha: string }): Observable<void> {
+    return this.http.patch<void>(`${API_BASE_URL}/minha-conta/senha`, dados);
   }
 
   estaAutenticado(): boolean {
@@ -39,5 +49,6 @@ export class AuthService {
   limparToken(): void {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(ROLE_STORAGE_KEY);
+    localStorage.removeItem(LOGIN_STORAGE_KEY);
   }
 }

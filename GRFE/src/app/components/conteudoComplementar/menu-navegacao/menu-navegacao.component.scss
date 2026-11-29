@@ -106,6 +106,18 @@
 
 /* Empurra o conteúdo para não ficar sob o botão fixo */
 .page-content {
+  min-height: 100vh;
   padding-top: 60px;
   padding-left: 20px;
+  padding-right: 20px;
+  background: #f5f8fa;
+  color: #233746;
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+}
+
+@media (max-width: 600px) {
+  .page-content {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
 }

@@ -1,36 +1,84 @@
 <main class="dashboard-page">
-  <header>
+  <header class="page-heading">
     <div>
       <p class="eyebrow">VISÃO GERAL</p>
       <h1>Acionamentos do mês</h1>
-      <p *ngIf="relatorio">Período informado pelo backend: {{ relatorio.periodoInicio }} — {{ relatorio.periodoFim }}</p>
+      <p class="subtitle" *ngIf="relatorio">
+        {{ relatorio.periodoInicio | date:'dd/MM/yyyy HH:mm' }} — {{ relatorio.periodoFim | date:'dd/MM/yyyy HH:mm' }}
+      </p>
     </div>
-    <button type="button" (click)="carregarRelatorio()" [disabled]="carregando">Atualizar</button>
+    <button class="button button-outline" type="button" (click)="carregarRelatorio()" [disabled]="carregando">
+      <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+      Atualizar
+    </button>
   </header>
 
-  <p *ngIf="carregando">Carregando relatório...</p>
-  <p *ngIf="erro" role="alert">{{ erro }}</p>
+  <p *ngIf="carregando" class="state-message">Carregando indicadores...</p>
+  <p *ngIf="erro" class="state-message state-error" role="alert">{{ erro }}</p>
 
-  <section *ngIf="relatorio as dados" class="report-content">
-    <article class="total-card">
-      <h2>Total de acionamentos</h2>
-      <p>{{ dados.totalAcionamentos }}</p>
-    </article>
-    <section>
-      <h2>Por especialidade</h2>
-      <pre>{{ dados.porEspecialidade | json }}</pre>
+  <ng-container *ngIf="relatorio as dados">
+    <section class="summary-grid" aria-label="Resumo mensal">
+      <article class="summary-card summary-primary">
+        <span class="summary-icon"><i class="fa-solid fa-phone-volume" aria-hidden="true"></i></span>
+        <div><p>Total de acionamentos</p><strong>{{ dados.totalAcionamentos }}</strong></div>
+        <small>Neste período</small>
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon icon-blue"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></span>
+        <div><p>Especialidades</p><strong>{{ itensPorTotal(dados.porEspecialidade).length }}</strong></div>
+        <small>Com acionamentos</small>
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon icon-teal"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+        <div><p>Plantonistas</p><strong>{{ itensPorTotal(dados.porPlantonista).length }}</strong></div>
+        <small>Acionados no período</small>
+      </article>
     </section>
-    <section>
-      <h2>Por plantonista</h2>
-      <pre>{{ dados.porPlantonista | json }}</pre>
+
+    <section class="dashboard-grid">
+      <article class="insight-card">
+        <header><span class="card-icon"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i></span><div><h2>Por especialidade</h2><p>Distribuição de acionamentos</p></div></header>
+        <div class="ranking-list" *ngIf="itensPorTotal(dados.porEspecialidade).length; else emptySpecialty">
+          <div class="ranking-item" *ngFor="let item of itensPorTotal(dados.porEspecialidade)">
+            <div class="ranking-label"><span>{{ item.nome }}</span><strong>{{ item.total }}</strong></div>
+            <div class="progress-track"><span [style.width.%]="larguraBarra(item.total, dados.porEspecialidade)"></span></div>
+          </div>
+        </div>
+        <ng-template #emptySpecialty><p class="empty-state">Nenhum acionamento neste período.</p></ng-template>
+      </article>
+
+      <article class="insight-card">
+        <header><span class="card-icon icon-purple"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span><div><h2>Por plantonista</h2><p>Profissionais mais acionados</p></div></header>
+        <div class="ranking-list" *ngIf="itensPorTotal(dados.porPlantonista).length; else emptyEmployee">
+          <div class="ranking-item" *ngFor="let item of itensPorTotal(dados.porPlantonista)">
+            <div class="ranking-label"><span>{{ item.nome }}</span><strong>{{ item.total }}</strong></div>
+            <div class="progress-track progress-purple"><span [style.width.%]="larguraBarra(item.total, dados.porPlantonista)"></span></div>
+          </div>
+        </div>
+        <ng-template #emptyEmployee><p class="empty-state">Nenhum acionamento neste período.</p></ng-template>
+      </article>
+
+      <article class="insight-card">
+        <header><span class="card-icon icon-orange"><i class="fa-solid fa-building" aria-hidden="true"></i></span><div><h2>Por divisão</h2><p>Volume por unidade</p></div></header>
+        <div class="ranking-list" *ngIf="itensPorTotal(dados.porDivisao).length; else emptyDivision">
+          <div class="ranking-item" *ngFor="let item of itensPorTotal(dados.porDivisao)">
+            <div class="ranking-label"><span>{{ item.nome }}</span><strong>{{ item.total }}</strong></div>
+            <div class="progress-track progress-orange"><span [style.width.%]="larguraBarra(item.total, dados.porDivisao)"></span></div>
+          </div>
+        </div>
+        <ng-template #emptyDivision><p class="empty-state">Nenhum acionamento neste período.</p></ng-template>
+      </article>
+
+      <article class="insight-card">
+        <header><span class="card-icon icon-green"><i class="fa-solid fa-sitemap" aria-hidden="true"></i></span><div><h2>Por departamento</h2><p>Volume por equipe</p></div></header>
+        <div class="ranking-list" *ngIf="itensPorTotal(dados.porDepartamento).length; else emptyDepartment">
+          <div class="ranking-item" *ngFor="let item of itensPorTotal(dados.porDepartamento)">
+            <div class="ranking-label"><span>{{ item.nome }}</span><strong>{{ item.total }}</strong></div>
+            <div class="progress-track progress-green"><span [style.width.%]="larguraBarra(item.total, dados.porDepartamento)"></span></div>
+          </div>
+        </div>
+        <ng-template #emptyDepartment><p class="empty-state">Nenhum acionamento neste período.</p></ng-template>
+      </article>
     </section>
-    <section>
-      <h2>Por divisão</h2>
-      <pre>{{ dados.porDivisao | json }}</pre>
-    </section>
-    <section>
-      <h2>Por departamento</h2>
-      <pre>{{ dados.porDepartamento | json }}</pre>
-    </section>
-  </section>
+  </ng-container>
 </main>

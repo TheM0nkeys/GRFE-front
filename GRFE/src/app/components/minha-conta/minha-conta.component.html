@@ -1,0 +1,39 @@
+<main class="account-page">
+  <h1>Minha conta</h1>
+  <section class="password-card">
+    <h2>Alterar senha</h2>
+    <p>A senha deve ter entre 12 e 72 caracteres e ser diferente da senha atual e do login.</p>
+    <p *ngIf="erro" class="error" role="alert">{{ erro }}</p>
+    <p *ngIf="mensagem" class="success" role="status">{{ mensagem }}</p>
+
+    <form (ngSubmit)="alterarSenha()">
+      <label>
+        Senha atual
+        <input name="senhaAtual" [(ngModel)]="senhaAtual" type="password" required autocomplete="current-password">
+      </label>
+      <label>
+        Nova senha
+        <input
+          name="novaSenha"
+          [(ngModel)]="novaSenha"
+          type="password"
+          required
+          minlength="12"
+          maxlength="72"
+          autocomplete="new-password">
+      </label>
+      <label>
+        Confirme a nova senha
+        <input
+          name="confirmarSenha"
+          [(ngModel)]="confirmarSenha"
+          type="password"
+          required
+          minlength="12"
+          maxlength="72"
+          autocomplete="new-password">
+      </label>
+      <button type="submit" [disabled]="salvando">{{ salvando ? 'Salvando...' : 'Alterar senha' }}</button>
+    </form>
+  </section>
+</main>

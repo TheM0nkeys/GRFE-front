@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
@@ -18,6 +18,21 @@ export class ChamadoService {
   constructor(private readonly http: HttpClient) {}
 
   listar(filtros: FiltrosChamados = {}): Observable<Chamado[]> {
+    return this.http.get<Chamado[]>(this.apiUrl, { params: this.parametros(filtros) });
+  }
+
+  listarPaginado(
+    filtros: FiltrosChamados,
+    page: number,
+    size: number
+  ): Observable<HttpResponse<Chamado[]>> {
+    const parametros = this.parametros(filtros)
+      .set('page', page)
+      .set('size', size);
+    return this.http.get<Chamado[]>(this.apiUrl, { params: parametros, observe: 'response' });
+  }
+
+  private parametros(filtros: FiltrosChamados): HttpParams {
     let parametros = new HttpParams();
     Object.entries(filtros).forEach(([campo, valor]) => {
       if (valor !== undefined && valor !== null && valor !== '') {
@@ -25,7 +40,7 @@ export class ChamadoService {
       }
     });
 
-    return this.http.get<Chamado[]>(this.apiUrl, { params: parametros });
+    return parametros;
   }
 
   obter(id: number): Observable<Chamado> {
@@ -48,6 +63,10 @@ export class ChamadoService {
 
   excluir(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  reabrir(id: number): Observable<Chamado> {
+    return this.http.post<Chamado>(`${this.apiUrl}/${id}/reabrir`, null);
   }
 
   listarHistorico(id: number): Observable<HistoricoAcionamento[]> {

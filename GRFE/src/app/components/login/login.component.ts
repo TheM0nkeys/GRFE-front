@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../service/auth.service';
@@ -27,6 +27,7 @@ export class LoginComponent implements OnInit {
   constructor(
     private readonly formBuilder: FormBuilder,
     private readonly router: Router,
+    private readonly route: ActivatedRoute,
     private readonly authService: AuthService
   ) {}
 
@@ -35,6 +36,10 @@ export class LoginComponent implements OnInit {
       login: ['', Validators.required],
       senha: ['', Validators.required]
     });
+
+    if (this.route.snapshot.queryParamMap.get('sessionExpired') === 'true') {
+      this.erro = 'Sua sessão expirou. Entre novamente.';
+    }
   }
 
   onSubmit(): void {
@@ -45,7 +50,13 @@ export class LoginComponent implements OnInit {
 
     this.erro = '';
     this.authService.login(this.loginForm.getRawValue()).subscribe({
-      next: () => void this.router.navigate(['/navbar/dashboard']),
+      next: () => {
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const destination = returnUrl?.startsWith('/') && !returnUrl.startsWith('//')
+          ? returnUrl
+          : '/navbar/dashboard';
+        void this.router.navigateByUrl(destination);
+      },
       error: (error: HttpErrorResponse) => {
         const apiError = error.error as Partial<ApiError> | null;
         this.erro = error.status === 0

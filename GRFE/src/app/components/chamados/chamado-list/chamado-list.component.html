@@ -1,12 +1,77 @@
 <main class="called-list">
   <header>
     <h1>Chamados</h1>
-    <button type="button" (click)="carregarChamados()" [disabled]="carregando">Atualizar</button>
+    <div class="list-actions">
+      <a routerLink="/navbar/chamados/novo">Novo chamado</a>
+      <button type="button" (click)="carregarChamados()" [disabled]="carregando">Atualizar</button>
+    </div>
   </header>
+
+  <form class="filters" (ngSubmit)="filtrar()">
+    <label>
+      Status
+      <select name="status" [(ngModel)]="status">
+        <option value="">Todos</option>
+        <option value="ABERTO">Aberto</option>
+        <option value="EM_ANDAMENTO">Em andamento</option>
+        <option value="FECHADO">Fechado</option>
+      </select>
+    </label>
+    <label>
+      Divisão
+      <select name="divisaoId" [(ngModel)]="divisaoId" (ngModelChange)="alterarDivisao()">
+        <option [ngValue]="null">Todas</option>
+        <option *ngFor="let divisao of divisoes" [ngValue]="divisao.id">{{ divisao.nome }}</option>
+      </select>
+    </label>
+    <label>
+      Departamento
+      <select name="departamentoId" [(ngModel)]="departamentoId">
+        <option [ngValue]="null">Todos</option>
+        <option *ngFor="let departamento of departamentosFiltrados" [ngValue]="departamento.id">
+          {{ departamento.nome }}
+        </option>
+      </select>
+    </label>
+    <label>
+      Especialidade
+      <select name="especialidadeId" [(ngModel)]="especialidadeId">
+        <option [ngValue]="null">Todas</option>
+        <option *ngFor="let especialidade of especialidades" [ngValue]="especialidade.id">
+          {{ especialidade.nome }}
+        </option>
+      </select>
+    </label>
+    <label>
+      Plantonista
+      <select name="plantonistaId" [(ngModel)]="plantonistaId">
+        <option [ngValue]="null">Todos</option>
+        <option *ngFor="let funcionario of funcionarios" [ngValue]="funcionario.id">
+          {{ funcionario.nome }}
+        </option>
+      </select>
+    </label>
+    <label>
+      Data inicial
+      <input name="dataInicio" type="datetime-local" [(ngModel)]="dataInicio">
+    </label>
+    <label>
+      Data final
+      <input name="dataFim" type="datetime-local" [(ngModel)]="dataFim">
+    </label>
+    <label>
+      Itens por página
+      <select [ngModel]="tamanhoPagina" (ngModelChange)="mudarTamanhoPagina($event)" name="tamanhoPagina">
+        <option *ngFor="let tamanho of tamanhosPagina" [ngValue]="tamanho">{{ tamanho }}</option>
+      </select>
+    </label>
+    <button type="submit" [disabled]="carregando">Filtrar</button>
+  </form>
 
   <p *ngIf="carregando">Carregando chamados...</p>
   <p *ngIf="erro" role="alert">{{ erro }}</p>
   <p *ngIf="!carregando && !erro && !chamados.length">Nenhum chamado retornado pelo backend.</p>
+  <p *ngIf="!carregando && !erro && chamados.length">{{ totalItens }} chamado(s)</p>
 
   <article *ngFor="let chamado of chamados" class="called-item">
     <a [routerLink]="['/navbar/chamados', chamado.id]">
@@ -20,4 +85,15 @@
       </dl>
     </a>
   </article>
+
+  <nav *ngIf="totalPaginas > 1" class="pagination" aria-label="Paginação de chamados">
+    <button type="button" (click)="mudarPagina(pagina - 1)" [disabled]="pagina === 0 || carregando">Anterior</button>
+    <span>Página {{ pagina + 1 }} de {{ totalPaginas }}</span>
+    <button
+      type="button"
+      (click)="mudarPagina(pagina + 1)"
+      [disabled]="pagina + 1 >= totalPaginas || carregando">
+      Próxima
+    </button>
+  </nav>
 </main>

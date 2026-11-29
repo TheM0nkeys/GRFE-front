@@ -1,0 +1,155 @@
+.usuarios-page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 30px clamp(18px, 4vw, 56px) 48px;
+  color: #233746;
+}
+
+header,
+.user-card,
+.user-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+header {
+  margin-bottom: 24px;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+.eyebrow {
+  margin-bottom: 4px;
+  color: #008477;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+h1 {
+  color: #17364b;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -.03em;
+}
+
+.create-user,
+.user-list {
+  margin-bottom: 24px;
+  padding: 24px;
+  border: 1px solid #e1eaee;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 22px #193c4b08;
+}
+
+.create-user {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.create-user h2,
+.create-user small {
+  grid-column: 1 / -1;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #b9c9d4;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #0d806d;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+button:hover:not(:disabled) {
+  background: #096b5c;
+}
+
+button.danger {
+  background: #a82525;
+}
+
+button.secondary {
+  background: #617581;
+}
+
+.user-card {
+  flex-wrap: wrap;
+  padding: 16px 0;
+  border-top: 1px solid #e1e8ed;
+}
+
+.user-info {
+  display: grid;
+  gap: 4px;
+}
+
+.user-info span,
+.user-info small,
+.create-user small {
+  color: #617581;
+}
+
+.reset-password {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: end;
+  gap: 12px;
+}
+
+.message.error {
+  color: #a82525;
+}
+
+.message.success {
+  color: #176b3a;
+}
+
+@media (max-width: 650px) {
+  .create-user {
+    grid-template-columns: 1fr;
+  }
+
+  .create-user h2,
+  .create-user small {
+    grid-column: auto;
+  }
+
+  .user-actions,
+  .reset-password {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}

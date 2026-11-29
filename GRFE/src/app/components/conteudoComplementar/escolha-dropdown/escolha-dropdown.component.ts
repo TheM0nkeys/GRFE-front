@@ -19,6 +19,7 @@ export class EscolhaDropdownComponent implements OnChanges {
   @Input() selectedId: number | null = null;
   @Input() placeholder = 'Digite para pesquisar';
   @Input() required = false;
+  @Input() disabled = false;
   @Output() selectedIdChange = new EventEmitter<number | null>();
 
   query = '';
@@ -43,10 +44,16 @@ export class EscolhaDropdownComponent implements OnChanges {
   }
 
   abrir(): void {
+    if (this.disabled) {
+      return;
+    }
     this.aberto = true;
   }
 
   pesquisar(): void {
+    if (this.disabled) {
+      return;
+    }
     this.aberto = true;
     if (!this.query.trim()) {
       this.selectedIdChange.emit(null);
@@ -54,12 +61,18 @@ export class EscolhaDropdownComponent implements OnChanges {
   }
 
   selecionar(option: EscolhaDropdownOption): void {
+    if (this.disabled) {
+      return;
+    }
     this.query = option.nome;
     this.aberto = false;
     this.selectedIdChange.emit(option.id);
   }
 
   limpar(): void {
+    if (this.disabled) {
+      return;
+    }
     this.query = '';
     this.aberto = true;
     this.selectedIdChange.emit(null);

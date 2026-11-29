@@ -9,15 +9,15 @@ import { Departamento, DepartamentoRequest } from '../../models/departamento';
 import { Divisao } from '../../models/divisao';
 import { Especialidade, EspecialidadeRequest } from '../../models/especialidade';
 import { Escala, EscalaRequest } from '../../models/Escala';
-import { Funcionario } from '../../models/funcionario';
+import { Funcionario, FuncionarioRequest } from '../../models/funcionario';
 import { CadastroService } from '../../service/cadastro-service.service';
 import { EscalaService } from '../../service/escala.service';
 import { FuncionarioService } from '../../service/funcionario.service';
 import { AuthService } from '../../service/auth.service';
 import { EscolhaDropdownComponent } from '../conteudoComplementar/escolha-dropdown/escolha-dropdown.component';
 
-type AbaCadastro = 'divisoes' | 'departamentos' | 'especialidades' | 'escalas';
-type OpcaoCadastro = Divisao | Departamento | Especialidade;
+type AbaCadastro = 'divisoes' | 'departamentos' | 'especialidades' | 'funcionarios' | 'escalas';
+type OpcaoCadastro = Divisao | Departamento | Especialidade | Funcionario;
 type RegistroCadastro = OpcaoCadastro | Escala;
 
 @Component({
@@ -41,6 +41,9 @@ export class CadastrosComponent implements OnInit {
   funcionarios: Funcionario[] = [];
   nome = '';
   descricao = '';
+  matricula = '';
+  email = '';
+  funcionarioEspecialidadeIds: number[] = [];
   divisaoId: number | null = null;
   departamentoId: number | null = null;
   escala: EscalaRequest = {
@@ -49,6 +52,24 @@ export class CadastrosComponent implements OnInit {
     especialidadeId: 0,
     funcionarioId: 0
   };
+
+  get departamentosDisponiveis(): Departamento[] {
+    return this.divisaoId === null
+      ? this.departamentos
+      : this.departamentos.filter((departamento) => departamento.divisaoId === this.divisaoId);
+  }
+
+  get funcionariosParaEscala(): Funcionario[] {
+    const especialidade = this.especialidades.find((item) => item.id === this.escala.especialidadeId);
+    return especialidade
+      ? this.funcionarios.filter((funcionario) => funcionario.especialidades.includes(especialidade.nome))
+      : this.funcionarios;
+  }
+
+  get departamentoTemEspecialidades(): boolean {
+    return this.editandoId !== null
+      && this.especialidades.some((especialidade) => especialidade.departamentoId === this.editandoId);
+  }
 
   constructor(
     private readonly cadastroService: CadastroService,
@@ -96,10 +117,57 @@ export class CadastrosComponent implements OnInit {
       return;
     }
 
-    if (this.aba === 'escalas') {
+    if (this.aba === 'funcionarios') {
+      const dados: FuncionarioRequest = {
+        nome: this.nome.trim(),
+        matricula: this.matricula.trim(),
+        email: this.email.trim() || undefined,
+        especialidadeIds: this.funcionarioEspecialidadeIds
+      };
+      if (!dados.nome || !dados.matricula || !dados.especialidadeIds.length) {
+        this.erro = 'Informe nome, matrícula e ao menos uma especialidade para o funcionário.';
+        return;
+      }
+
       const operacao = this.editandoId === null
-        ? this.escalaService.criar(this.escala)
-        : this.escalaService.atualizar(this.editandoId, this.escala);
+        ? this.funcionarioService.criar(dados)
+        : this.funcionarioService.atualizar(this.editandoId, dados);
+      this.executarCrud(operacao);
+      return;
+    }
+
+    if (this.aba === 'escalas') {
+      const inicio = this.formatarDataHora(this.escala.dataHoraInicio);
+      const fim = this.formatarDataHora(this.escala.dataHoraFim);
+      const especialidade = this.especialidades.find((item) => item.id === this.escala.especialidadeId);
+      const funcionario = this.funcionarios.find((item) => item.id === this.escala.funcionarioId);
+      if (!inicio || !fim || fim <= inicio) {
+        this.erro = 'A data e hora final da escala deve ser posterior à inicial.';
+        return;
+      }
+      if (!especialidade || !funcionario?.especialidades.includes(especialidade.nome)) {
+        this.erro = 'O funcionário selecionado precisa possuir a especialidade da escala.';
+        return;
+      }
+      const sobreposicao = this.escalas.some((existente) =>
+        existente.id !== this.editandoId
+        && existente.especialidadeId === this.escala.especialidadeId
+        && existente.dataHoraInicio < fim
+        && existente.dataHoraFim > inicio
+      );
+      if (sobreposicao) {
+        this.erro = 'Já existe uma escala sobreposta para esta especialidade.';
+        return;
+      }
+
+      const dadosEscala: EscalaRequest = {
+        ...this.escala,
+        dataHoraInicio: inicio,
+        dataHoraFim: fim
+      };
+      const operacao = this.editandoId === null
+        ? this.escalaService.criar(dadosEscala)
+        : this.escalaService.atualizar(this.editandoId, dadosEscala);
       this.executarCrud(operacao);
       return;
     }
@@ -150,6 +218,17 @@ export class CadastrosComponent implements OnInit {
       return;
     }
 
+    if ('matricula' in item) {
+      this.aba = 'funcionarios';
+      this.nome = item.nome;
+      this.matricula = item.matricula;
+      this.email = item.email ?? '';
+      this.funcionarioEspecialidadeIds = this.especialidades
+        .filter((especialidade) => item.especialidades.includes(especialidade.nome))
+        .map((especialidade) => especialidade.id);
+      return;
+    }
+
     this.nome = item.nome;
     if ('departamentoId' in item) {
       this.aba = 'especialidades';
@@ -175,12 +254,41 @@ export class CadastrosComponent implements OnInit {
 
     const operacao = 'dataHoraInicio' in item
       ? this.escalaService.excluir(item.id)
-      : this.aba === 'divisoes'
-        ? this.cadastroService.excluirDivisao(item.id)
-        : this.aba === 'departamentos'
-          ? this.cadastroService.excluirDepartamento(item.id)
-          : this.cadastroService.excluirEspecialidade(item.id);
+      : 'matricula' in item
+        ? this.funcionarioService.excluir(item.id)
+        : this.aba === 'divisoes'
+          ? this.cadastroService.excluirDivisao(item.id)
+          : this.aba === 'departamentos'
+            ? this.cadastroService.excluirDepartamento(item.id)
+            : this.cadastroService.excluirEspecialidade(item.id);
     this.executarCrud(operacao);
+  }
+
+  alternarEspecialidadeFuncionario(id: number, selecionada: boolean): void {
+    this.funcionarioEspecialidadeIds = selecionada
+      ? [...new Set([...this.funcionarioEspecialidadeIds, id])]
+      : this.funcionarioEspecialidadeIds.filter((especialidadeId) => especialidadeId !== id);
+  }
+
+  alternarEspecialidadeFuncionarioPorEvento(id: number, event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.alternarEspecialidadeFuncionario(id, event.target.checked);
+    }
+  }
+
+  private formatarDataHora(valor: string): string {
+    if (!valor) {
+      return '';
+    }
+
+    return valor.length === 16 ? `${valor}:00` : valor;
+  }
+
+  alterarDivisao(divisaoId: number | null): void {
+    this.divisaoId = divisaoId;
+    if (this.departamentos.find((departamento) => departamento.id === this.departamentoId)?.divisaoId !== divisaoId) {
+      this.departamentoId = null;
+    }
   }
 
   trocarAba(aba: AbaCadastro): void {
@@ -192,6 +300,9 @@ export class CadastrosComponent implements OnInit {
     this.editandoId = null;
     this.nome = '';
     this.descricao = '';
+    this.matricula = '';
+    this.email = '';
+    this.funcionarioEspecialidadeIds = [];
     this.divisaoId = null;
     this.departamentoId = null;
     this.escala = {
