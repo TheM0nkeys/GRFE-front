@@ -1,0 +1,146 @@
+.called-list {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  color: #233746;
+}
+
+.called-list header,
+.list-actions,
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #d5e0e7;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.filters label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.filters input,
+.filters select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 1px solid #b9c9d4;
+  border-radius: 5px;
+  font: inherit;
+}
+
+.called-list button,
+.called-list .list-actions a,
+.pagination button {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #0d806d;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+}
+
+.called-list button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.called-list button:hover:not(:disabled),
+.called-list .list-actions a:hover {
+  background: #096b5c;
+}
+
+.called-list header h1 {
+  color: #17364b;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -.03em;
+}
+
+.filters {
+  box-shadow: 0 5px 22px #193c4b08;
+}
+
+.called-item {
+  margin: 12px 0;
+  padding: 18px;
+  border: 1px solid #e1eaee;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 22px #193c4b08;
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.called-item:hover {
+  box-shadow: 0 12px 30px #193c4b12;
+  transform: translateY(-2px);
+}
+
+.called-item a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.called-item h2 {
+  margin-top: 0;
+  color: #0d806d;
+}
+
+.called-item dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+}
+
+.called-item dt {
+  font-weight: 700;
+}
+
+.called-item dd {
+  margin: 0;
+}
+
+.pagination {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 800px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .filters,
+  .called-item dl {
+    grid-template-columns: 1fr;
+  }
+
+  .called-item dd {
+    margin-bottom: 8px;
+  }
+
+  .called-list header,
+  .list-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

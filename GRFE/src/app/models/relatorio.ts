@@ -1,41 +1,9 @@
-export interface RelatorioKpi {
-  titulo: string;
-  valor: string;
-  detalhe: string;
-}
-
-export interface TendenciaMensal {
-  labels: string[];
-  criticos: number[];
-  resolvidos: number[];
-  total: number[];
-}
-
-export interface IncidentesPorSetor {
-  labels: string[];
-  datasets: {
-    label: string;
-    data: number[];
-    backgroundColor: string;
-  }[];
-}
-
-export interface RelatorioDados {
-  kpis: RelatorioKpi[];
-  tendenciaMensal: TendenciaMensal;
-  incidentesPorSemana: {
-    labels: string[];
-    valores: number[];
-  };
-  incidentesPorSetor: IncidentesPorSetor;
-  sobreaviso: ColaboradorSobreaviso[];
-}
-
-export interface ColaboradorSobreaviso {
-  iniciais: string;
-  nome: string;
-  setor: string;
-  totalPlantoes: number;
-  maiorSequencia: number;
-  alerta: string;
+export interface RelatorioAcionamentos {
+  periodoInicio: string;
+  periodoFim: string;
+  totalAcionamentos: number;
+  porEspecialidade: Record<string, number>;
+  porPlantonista: Record<string, number>;
+  porDivisao: Record<string, number>;
+  porDepartamento: Record<string, number>;
 }

@@ -1,0 +1,92 @@
+<main class="usuarios-page">
+  <header>
+    <div>
+      <p class="eyebrow">ADMINISTRAÇÃO</p>
+      <h1>Usuários</h1>
+    </div>
+    <button type="button" (click)="carregar()" [disabled]="carregando">Atualizar</button>
+  </header>
+
+  <p *ngIf="erro" class="message error" role="alert">{{ erro }}</p>
+  <p *ngIf="mensagem" class="message success" role="status">{{ mensagem }}</p>
+  <p *ngIf="carregando" role="status">Carregando usuários...</p>
+
+  <form class="create-user" (ngSubmit)="criar()">
+    <h2>Criar usuário</h2>
+    <label>
+      Login
+      <input
+        name="login"
+        [(ngModel)]="novoUsuario.login"
+        required
+        minlength="3"
+        maxlength="50"
+        pattern="[A-Za-z0-9._-]+"
+        autocomplete="username">
+    </label>
+    <label>
+      Senha inicial
+      <input
+        name="senha"
+        [(ngModel)]="novoUsuario.senha"
+        type="password"
+        required
+        minlength="12"
+        maxlength="72"
+        autocomplete="new-password">
+    </label>
+    <label>
+      Perfil
+      <select name="role" [(ngModel)]="novoUsuario.role" required>
+        <option *ngFor="let perfil of perfis" [ngValue]="perfil.valor">{{ perfil.rotulo }}</option>
+      </select>
+    </label>
+    <label>
+      Funcionário vinculado
+      <select name="funcionarioId" [(ngModel)]="novoUsuario.funcionarioId" required>
+        <option [ngValue]="null" disabled>Selecione um funcionário</option>
+        <option *ngFor="let funcionario of funcionarios" [ngValue]="funcionario.id">
+          {{ funcionario.nome }} ({{ funcionario.matricula }})
+        </option>
+      </select>
+    </label>
+    <button type="submit" [disabled]="salvando || carregando || !funcionarios.length">
+      {{ salvando ? 'Criando...' : 'Criar usuário' }}
+    </button>
+    <small>A senha deve ter entre 12 e 72 caracteres. Cada funcionário pode estar vinculado a apenas uma conta.</small>
+  </form>
+
+  <section class="user-list" aria-labelledby="user-list-title">
+    <h2 id="user-list-title">Contas cadastradas</h2>
+    <p *ngIf="!carregando && !usuarios.length">Nenhum usuário retornado pelo backend.</p>
+    <article *ngFor="let usuario of usuarios" class="user-card">
+      <div class="user-info">
+        <strong>{{ usuario.login }}</strong>
+        <span>{{ usuario.role === 'ADMIN' ? 'Administrador' : 'Usuário' }}</span>
+        <small>{{ nomeFuncionario(usuario) }}</small>
+      </div>
+      <div class="user-actions">
+        <button type="button" (click)="iniciarRedefinicaoSenha(usuario.id)">Redefinir senha</button>
+        <button type="button" class="danger" (click)="excluir(usuario)">Excluir</button>
+      </div>
+      <form
+        *ngIf="senhaEmEdicaoId === usuario.id"
+        class="reset-password"
+        (ngSubmit)="redefinirSenha(usuario.id)">
+        <label>
+          Nova senha
+          <input
+            name="novaSenha-{{ usuario.id }}"
+            [(ngModel)]="novaSenha"
+            type="password"
+            required
+            minlength="12"
+            maxlength="72"
+            autocomplete="new-password">
+        </label>
+        <button type="submit">Salvar senha</button>
+        <button type="button" class="secondary" (click)="senhaEmEdicaoId = null">Cancelar</button>
+      </form>
+    </article>
+  </section>
+</main>
