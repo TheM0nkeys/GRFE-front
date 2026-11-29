@@ -61,6 +61,16 @@
   background: #096b5c;
 }
 
+.called-detail a.back-button {
+  border: 1px solid #d3e2e8;
+  background: #fff;
+  color: #315367;
+}
+
+.called-detail a.back-button:hover {
+  background: #f2f8f8;
+}
+
 .called-detail button.danger {
   background: #a82525;
 }

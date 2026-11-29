@@ -18,6 +18,7 @@ export interface ChamadoRequest {
   dataHoraAcionamento: string;
   especialidadeId: number;
   plantonistaId: number;
+  usuarioResponsavelId: number;
   motivo: string;
   numeroIncidente?: string | null;
   status: StatusChamado;

@@ -122,13 +122,6 @@ button.secondary {
   color: #617581;
 }
 
-.reset-password {
-  display: flex;
-  flex: 1 1 100%;
-  align-items: end;
-  gap: 12px;
-}
-
 .message.error {
   color: #a82525;
 }
@@ -147,8 +140,7 @@ button.secondary {
     grid-column: auto;
   }
 
-  .user-actions,
-  .reset-password {
+  .user-actions {
     width: 100%;
     flex-wrap: wrap;
   }

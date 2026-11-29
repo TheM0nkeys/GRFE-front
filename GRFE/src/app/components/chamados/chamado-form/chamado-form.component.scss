@@ -53,6 +53,19 @@ textarea {
   background: #f2f7fa;
 }
 
+.creator-info {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid #168878;
+  border-radius: 5px;
+  background: #eaf5f2;
+  color: #365566;
+}
+
+.creator-info strong {
+  color: #087c68;
+}
+
 .warning,
 [role="alert"] {
   color: #a82525;

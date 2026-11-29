@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 import { ApiError } from '../../models/api-error';
 import { CriarUsuarioRequest, PerfilUsuario, UsuarioAdmin } from '../../models/usuario-admin';
 import { Funcionario } from '../../models/funcionario';
+import { AuthService } from '../../service/auth.service';
 import { FuncionarioService } from '../../service/funcionario.service';
 import { UsuarioService } from '../../service/usuario.service';
 
@@ -21,10 +22,9 @@ export class UsuariosComponent implements OnInit {
   funcionarios: Funcionario[] = [];
   carregando = false;
   salvando = false;
+  readonly ehAdmin: boolean;
   erro = '';
   mensagem = '';
-  senhaEmEdicaoId: number | null = null;
-  novaSenha = '';
   novoUsuario: Omit<CriarUsuarioRequest, 'funcionarioId'> & { funcionarioId: number | null } =
     this.usuarioVazio();
   readonly perfis: { valor: PerfilUsuario; rotulo: string }[] = [
@@ -34,8 +34,11 @@ export class UsuariosComponent implements OnInit {
 
   constructor(
     private readonly usuarioService: UsuarioService,
-    private readonly funcionarioService: FuncionarioService
-  ) {}
+    private readonly funcionarioService: FuncionarioService,
+    authService: AuthService
+  ) {
+    this.ehAdmin = authService.ehAdmin();
+  }
 
   ngOnInit(): void {
     this.carregar();
@@ -58,6 +61,11 @@ export class UsuariosComponent implements OnInit {
   }
 
   criar(): void {
+    if (!this.ehAdmin) {
+      this.erro = 'Somente administradores podem criar usuários.';
+      return;
+    }
+
     this.erro = '';
     this.mensagem = '';
     const login = this.novoUsuario.login.trim();
@@ -98,31 +106,12 @@ export class UsuariosComponent implements OnInit {
     });
   }
 
-  iniciarRedefinicaoSenha(id: number): void {
-    this.senhaEmEdicaoId = id;
-    this.novaSenha = '';
-    this.erro = '';
-    this.mensagem = '';
-  }
-
-  redefinirSenha(id: number): void {
-    this.erro = '';
-    this.mensagem = '';
-    if (this.novaSenha.length < 12 || this.novaSenha.length > 72) {
-      this.erro = 'A senha deve ter entre 12 e 72 caracteres.';
+  excluir(usuario: UsuarioAdmin): void {
+    if (!this.ehAdmin) {
+      this.erro = 'Somente administradores podem excluir usuários.';
       return;
     }
-    this.usuarioService.redefinirSenha(id, { novaSenha: this.novaSenha }).subscribe({
-      next: () => {
-        this.senhaEmEdicaoId = null;
-        this.novaSenha = '';
-        this.mensagem = 'Senha redefinida com sucesso.';
-      },
-      error: (error: HttpErrorResponse) => this.mostrarErro(error)
-    });
-  }
 
-  excluir(usuario: UsuarioAdmin): void {
     if (!window.confirm(`Deseja excluir o usuário "${usuario.login}"?`)) {
       return;
     }
@@ -142,6 +131,13 @@ export class UsuariosComponent implements OnInit {
     return usuario.funcionarioNome
       ?? this.funcionarios.find((funcionario) => funcionario.id === usuario.funcionarioId)?.nome
       ?? `Funcionário #${usuario.funcionarioId}`;
+  }
+
+  especialidadesFuncionario(usuario: UsuarioAdmin): string {
+    const funcionario = this.funcionarios.find((item) => item.id === usuario.funcionarioId);
+    return funcionario?.especialidades.length
+      ? funcionario.especialidades.join(', ')
+      : 'Nenhuma especialidade informada';
   }
 
   private usuarioVazio(): Omit<CriarUsuarioRequest, 'funcionarioId'> & { funcionarioId: number | null } {
