@@ -4,6 +4,7 @@ export interface Funcionario {
   matricula: string;
   email: string | null;
   especialidades: string[];
+  especialidadeIds?: number[];
 }
 
 export interface FuncionarioRequest {

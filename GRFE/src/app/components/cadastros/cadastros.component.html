@@ -19,7 +19,7 @@
   <section class="workspace">
     <form *ngIf="podeManipular" class="editor" (ngSubmit)="salvar()">
       <div><span class="eyebrow">{{ editandoId === null ? 'NOVO CADASTRO' : 'EDIÇÃO' }}</span><h2>{{ editandoId === null ? 'Adicionar' : 'Editar' }} {{ { divisoes: 'divisão', departamentos: 'departamento', especialidades: 'especialidade', funcionarios: 'funcionário', escalas: 'escala' }[aba] }}</h2></div>
-      <ng-container *ngIf="aba !== 'escalas'">
+      <ng-container *ngIf="aba !== 'escalas' && aba !== 'funcionarios'">
         <label>Nome<input name="nome" [(ngModel)]="nome" required></label>
         <label *ngIf="aba === 'especialidades'">Descrição<textarea name="descricao" [(ngModel)]="descricao" rows="3"></textarea></label>
         <label *ngIf="aba === 'especialidades'">Divisão
@@ -31,26 +31,30 @@
         <label *ngIf="aba === 'departamentos'">Divisão
           <app-escolha-dropdown name="departamentoDivisaoId" [options]="divisoes" [selectedId]="divisaoId" placeholder="Pesquise uma divisão" [required]="true" [disabled]="departamentoTemEspecialidades" (selectedIdChange)="alterarDivisao($event)"></app-escolha-dropdown>
         </label>
-        <ng-container *ngIf="aba === 'funcionarios'">
-          <label>Matrícula<input name="matricula" [(ngModel)]="matricula" required maxlength="50"></label>
-          <label>E-mail<input name="email" type="email" [(ngModel)]="email"></label>
-          <fieldset>
-            <legend>Especialidades (selecione ao menos uma)</legend>
-            <label *ngFor="let especialidade of especialidades" class="specialty-option">
-              <input
-                type="checkbox"
-                [checked]="funcionarioEspecialidadeIds.includes(especialidade.id)"
-                (change)="alternarEspecialidadeFuncionarioPorEvento(especialidade.id, $event)">
-              {{ especialidade.nome }}
-            </label>
-          </fieldset>
-        </ng-container>
       </ng-container>
       <ng-container *ngIf="aba === 'escalas'">
         <label>Início<input name="dataHoraInicio" type="datetime-local" [(ngModel)]="escala.dataHoraInicio" required></label>
         <label>Fim<input name="dataHoraFim" type="datetime-local" [(ngModel)]="escala.dataHoraFim" required></label>
         <label>Especialidade<app-escolha-dropdown name="especialidadeId" [options]="especialidades" [selectedId]="escala.especialidadeId || null" placeholder="Pesquise uma especialidade" [required]="true" (selectedIdChange)="escala.especialidadeId = $event || 0"></app-escolha-dropdown></label>
-        <label>Funcionário<app-escolha-dropdown name="funcionarioId" [options]="funcionariosParaEscala" [selectedId]="escala.funcionarioId || null" placeholder="Pesquise um funcionário" [required]="true" (selectedIdChange)="escala.funcionarioId = $event || 0"></app-escolha-dropdown></label>
+        <label>Funcionário<app-escolha-dropdown name="funcionarioId" [options]="funcionarios" [selectedId]="escala.funcionarioId || null" placeholder="Pesquise um funcionário" [required]="true" (selectedIdChange)="escala.funcionarioId = $event || 0"></app-escolha-dropdown></label>
+      </ng-container>
+      <ng-container *ngIf="aba === 'funcionarios'">
+        <label>Nome<input name="funcionarioNome" [(ngModel)]="funcionario.nome" required></label>
+        <label>Matrícula<input name="funcionarioMatricula" [(ngModel)]="funcionario.matricula" required></label>
+        <label>E-mail<input name="funcionarioEmail" type="email" [(ngModel)]="funcionario.email"></label>
+        <fieldset class="specialty-field">
+          <legend>Especialidades</legend>
+          <div class="specialty-options" *ngIf="especialidades.length">
+            <label class="specialty-option" *ngFor="let especialidade of especialidades">
+              <input
+                type="checkbox"
+                [checked]="funcionario.especialidadeIds.includes(especialidade.id)"
+                (change)="alterarEspecialidadeFuncionario(especialidade.id, $event)">
+              <span>{{ especialidade.nome }}<small>{{ especialidade.departamentoNome }}</small></span>
+            </label>
+          </div>
+          <p *ngIf="!especialidades.length" class="form-hint">Cadastre uma especialidade antes de vinculá-la a um funcionário.</p>
+        </fieldset>
       </ng-container>
       <div class="form-actions"><button type="button" class="secondary" (click)="cancelar()">Limpar</button><button type="submit" class="primary">{{ editandoId === null ? 'Cadastrar' : 'Salvar' }}</button></div>
     </form>

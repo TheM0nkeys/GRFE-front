@@ -39,11 +39,15 @@ export class CadastrosComponent implements OnInit {
   especialidades: Especialidade[] = [];
   escalas: Escala[] = [];
   funcionarios: Funcionario[] = [];
+  funcionario: FuncionarioRequest = {
+    nome: '',
+    matricula: '',
+    email: '',
+    especialidadeIds: []
+  };
+  funcionarioVinculosIndeterminados: string[] = [];
   nome = '';
   descricao = '';
-  matricula = '';
-  email = '';
-  funcionarioEspecialidadeIds: number[] = [];
   divisaoId: number | null = null;
   departamentoId: number | null = null;
   escala: EscalaRequest = {
@@ -117,25 +121,6 @@ export class CadastrosComponent implements OnInit {
       return;
     }
 
-    if (this.aba === 'funcionarios') {
-      const dados: FuncionarioRequest = {
-        nome: this.nome.trim(),
-        matricula: this.matricula.trim(),
-        email: this.email.trim() || undefined,
-        especialidadeIds: this.funcionarioEspecialidadeIds
-      };
-      if (!dados.nome || !dados.matricula || !dados.especialidadeIds.length) {
-        this.erro = 'Informe nome, matrícula e ao menos uma especialidade para o funcionário.';
-        return;
-      }
-
-      const operacao = this.editandoId === null
-        ? this.funcionarioService.criar(dados)
-        : this.funcionarioService.atualizar(this.editandoId, dados);
-      this.executarCrud(operacao);
-      return;
-    }
-
     if (this.aba === 'escalas') {
       const inicio = this.formatarDataHora(this.escala.dataHoraInicio);
       const fim = this.formatarDataHora(this.escala.dataHoraFim);
@@ -168,6 +153,29 @@ export class CadastrosComponent implements OnInit {
       const operacao = this.editandoId === null
         ? this.escalaService.criar(dadosEscala)
         : this.escalaService.atualizar(this.editandoId, dadosEscala);
+      this.executarCrud(operacao);
+      return;
+    }
+
+    if (this.aba === 'funcionarios') {
+      if (this.funcionarioVinculosIndeterminados.length) {
+        this.erro = 'Não é possível salvar este funcionário porque não foi possível identificar os IDs de todas as especialidades vinculadas. O backend precisa retornar especialidadeIds para permitir a edição segura.';
+        return;
+      }
+
+      const dados: FuncionarioRequest = {
+        nome: this.funcionario.nome.trim(),
+        matricula: this.funcionario.matricula.trim(),
+        email: this.funcionario.email?.trim() || undefined,
+        especialidadeIds: [...this.funcionario.especialidadeIds]
+      };
+      if (!dados.nome || !dados.matricula || !dados.especialidadeIds.length) {
+        this.erro = 'Informe nome, matrícula e ao menos uma especialidade para o funcionário.';
+        return;
+      }
+      const operacao = this.editandoId === null
+        ? this.funcionarioService.criar(dados)
+        : this.funcionarioService.atualizar(this.editandoId, dados);
       this.executarCrud(operacao);
       return;
     }
@@ -220,12 +228,14 @@ export class CadastrosComponent implements OnInit {
 
     if ('matricula' in item) {
       this.aba = 'funcionarios';
-      this.nome = item.nome;
-      this.matricula = item.matricula;
-      this.email = item.email ?? '';
-      this.funcionarioEspecialidadeIds = this.especialidades
-        .filter((especialidade) => item.especialidades.includes(especialidade.nome))
-        .map((especialidade) => especialidade.id);
+      const vinculos = this.resolverEspecialidadesFuncionario(item);
+      this.funcionario = {
+        nome: item.nome,
+        matricula: item.matricula,
+        email: item.email ?? '',
+        especialidadeIds: vinculos.ids
+      };
+      this.funcionarioVinculosIndeterminados = vinculos.indeterminadas;
       return;
     }
 
@@ -264,18 +274,6 @@ export class CadastrosComponent implements OnInit {
     this.executarCrud(operacao);
   }
 
-  alternarEspecialidadeFuncionario(id: number, selecionada: boolean): void {
-    this.funcionarioEspecialidadeIds = selecionada
-      ? [...new Set([...this.funcionarioEspecialidadeIds, id])]
-      : this.funcionarioEspecialidadeIds.filter((especialidadeId) => especialidadeId !== id);
-  }
-
-  alternarEspecialidadeFuncionarioPorEvento(id: number, event: Event): void {
-    if (event.target instanceof HTMLInputElement) {
-      this.alternarEspecialidadeFuncionario(id, event.target.checked);
-    }
-  }
-
   private formatarDataHora(valor: string): string {
     if (!valor) {
       return '';
@@ -300,17 +298,53 @@ export class CadastrosComponent implements OnInit {
     this.editandoId = null;
     this.nome = '';
     this.descricao = '';
-    this.matricula = '';
-    this.email = '';
-    this.funcionarioEspecialidadeIds = [];
     this.divisaoId = null;
     this.departamentoId = null;
+    this.funcionario = {
+      nome: '',
+      matricula: '',
+      email: '',
+      especialidadeIds: []
+    };
+    this.funcionarioVinculosIndeterminados = [];
     this.escala = {
       dataHoraInicio: '',
       dataHoraFim: '',
       especialidadeId: 0,
       funcionarioId: 0
     };
+  }
+
+  alterarEspecialidadeFuncionario(id: number, event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const ids = new Set(this.funcionario.especialidadeIds);
+    if (event.target.checked) {
+      ids.add(id);
+    } else {
+      ids.delete(id);
+    }
+    this.funcionario = { ...this.funcionario, especialidadeIds: [...ids] };
+  }
+
+  private resolverEspecialidadesFuncionario(funcionario: Funcionario): { ids: number[]; indeterminadas: string[] } {
+    if (funcionario.especialidadeIds) {
+      return { ids: [...funcionario.especialidadeIds], indeterminadas: [] };
+    }
+
+    const ids: number[] = [];
+    const indeterminadas: string[] = [];
+    for (const nome of funcionario.especialidades) {
+      const correspondentes = this.especialidades.filter((especialidade) => especialidade.nome === nome);
+      if (correspondentes.length === 1) {
+        ids.push(correspondentes[0].id);
+      } else {
+        indeterminadas.push(nome);
+      }
+    }
+    return { ids, indeterminadas };
   }
 
   private executarCrud(operacao: Observable<unknown>): void {
