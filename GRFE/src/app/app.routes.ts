@@ -8,6 +8,7 @@ import { ChamadoDetailComponent } from './components/chamados/chamado-detail/cha
 import { RelatorioDashboardComponent } from './components/relatorios/relatorio-dashboard/relatorio-dashboard.component';
 import { UsuariosComponent } from './components/usuarios/usuarios.component';
 import { EscalaComumComponent } from './components/escalas/escala-comum/escala-comum.component';
+import { ServiceNowComponent } from './components/servicenow/servicenow.component';
 import { adminGuard, authGuard } from './service/auth.guard';
 
 export const routes: Routes = [
@@ -23,6 +24,7 @@ export const routes: Routes = [
       { path: 'chamados', component: ChamadoListComponent },
       { path: 'chamados/:id', component: ChamadoDetailComponent },
       { path: 'relatorios', component: RelatorioDashboardComponent },
+      { path: 'servicenow', component: ServiceNowComponent },
       {
         path: 'admin/manipular',
         component: CadastrosComponent,
@@ -34,6 +36,6 @@ export const routes: Routes = [
       { path: 'escalas', component: EscalaComumComponent }
     ]
   },
-  { path: 'cadastro', component: CadastrosComponent },
+  { path: 'cadastro', component: CadastrosComponent, canActivate: [authGuard] },
   { path: '**', redirectTo: 'login' }
 ];

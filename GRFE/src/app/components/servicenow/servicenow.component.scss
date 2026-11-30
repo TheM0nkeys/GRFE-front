@@ -1,0 +1,208 @@
+.servicenow-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 36px 24px 56px;
+  color: #233746;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  margin: 4px 0 8px;
+  color: #17364b;
+  font-size: clamp(30px, 4vw, 42px);
+  letter-spacing: -.03em;
+}
+
+.page-header p,
+.section-heading p {
+  margin: 0;
+  color: #607887;
+}
+
+.eyebrow {
+  color: #0d806d;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.connection-info {
+  display: grid;
+  gap: 4px;
+  max-width: 330px;
+  padding: 14px 16px;
+  border: 1px solid #cfe1dc;
+  border-radius: 10px;
+  background: #eef8f5;
+  color: #365566;
+  font-size: 14px;
+}
+
+.connection-info strong {
+  color: #087c68;
+}
+
+.message {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-radius: 8px;
+}
+
+.message.error {
+  border: 1px solid #efcaca;
+  background: #fff2f2;
+  color: #a82525;
+}
+
+.message.success {
+  border: 1px solid #c8e5dc;
+  background: #eef9f5;
+  color: #087c68;
+}
+
+.panel {
+  margin-top: 22px;
+  padding: 24px;
+  border: 1px solid #e1eaee;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 22px #193c4b08;
+}
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading h2 {
+  margin: 0 0 6px;
+  color: #17364b;
+  font-size: 22px;
+}
+
+.lookup-form {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.incident-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid #e7eef2;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  color: #2b4556;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #b9c9d4;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #b9e0d8;
+  border-color: #0d806d;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.incident-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f2f7fa;
+}
+
+.incident-summary div {
+  display: grid;
+  gap: 4px;
+}
+
+.incident-summary span {
+  color: #718895;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sys-id {
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+button {
+  min-height: 42px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #0d806d;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+button:hover:not(:disabled) {
+  background: #096b5c;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+@media (max-width: 720px) {
+  .page-header {
+    display: grid;
+  }
+
+  .connection-info {
+    max-width: none;
+  }
+
+  .lookup-form,
+  .field-row,
+  .incident-summary {
+    grid-template-columns: 1fr;
+  }
+}

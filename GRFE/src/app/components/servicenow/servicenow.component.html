@@ -1,0 +1,156 @@
+<main class="servicenow-page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Integração externa</span>
+      <h1>ServiceNow</h1>
+      <p>Consulte, crie e edite incidentes usando a integração configurada no servidor do GRFE.</p>
+    </div>
+    <div class="connection-info">
+      <strong>Autenticação segura</strong>
+      <span>As credenciais do ServiceNow ficam no backend e não são armazenadas no navegador.</span>
+    </div>
+  </header>
+
+  <p *ngIf="erro" class="message error" role="alert">{{ erro }}</p>
+  <p *ngIf="sucesso" class="message success" role="status">{{ sucesso }}</p>
+
+  <section class="panel lookup-panel">
+    <div class="section-heading">
+      <div>
+        <h2>Consultar e editar incidente</h2>
+        <p>Informe o número do incidente para carregar os dados atuais do ServiceNow.</p>
+      </div>
+    </div>
+
+    <form class="lookup-form" (ngSubmit)="consultar()">
+      <label>
+        Número do incidente
+        <input
+          name="numeroConsulta"
+          [(ngModel)]="numeroConsulta"
+          placeholder="INC0010001"
+          autocomplete="off"
+          required>
+      </label>
+      <button type="submit" [disabled]="consultando || !numeroConsulta.trim()">
+        {{ consultando ? 'Consultando...' : 'Consultar' }}
+      </button>
+    </form>
+
+    <form *ngIf="incidente?.disponivel && incidente?.sysId" class="incident-form" (ngSubmit)="atualizar()">
+      <div class="incident-summary">
+        <div>
+          <span>Número</span>
+          <strong>{{ incidente?.numero }}</strong>
+        </div>
+        <div>
+          <span>Estado</span>
+          <strong>{{ incidente?.estado || '-' }}</strong>
+        </div>
+        <div>
+          <span>Sys ID</span>
+          <strong class="sys-id">{{ incidente?.sysId }}</strong>
+        </div>
+      </div>
+
+      <label>
+        Descrição resumida
+        <input
+          name="editShortDescription"
+          [(ngModel)]="edicaoIncidente.short_description"
+          maxlength="160"
+          required>
+      </label>
+
+      <label>
+        Descrição
+        <textarea
+          name="editDescription"
+          [(ngModel)]="edicaoIncidente.description"
+          rows="5"></textarea>
+      </label>
+
+      <div class="field-row">
+        <label>
+          Impacto
+          <select name="editImpact" [(ngModel)]="edicaoIncidente.impact">
+            <option value="1">1 - Alto</option>
+            <option value="2">2 - Médio</option>
+            <option value="3">3 - Baixo</option>
+          </select>
+        </label>
+
+        <label>
+          Urgência
+          <select name="editUrgency" [(ngModel)]="edicaoIncidente.urgency">
+            <option value="1">1 - Alta</option>
+            <option value="2">2 - Média</option>
+            <option value="3">3 - Baixa</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit" [disabled]="atualizando || !edicaoIncidente.short_description.trim()">
+          {{ atualizando ? 'Salvando...' : 'Salvar alterações' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel create-panel">
+    <div class="section-heading">
+      <div>
+        <h2>Criar incidente</h2>
+        <p>Abra um novo incidente no ServiceNow sem sair do GRFE.</p>
+      </div>
+    </div>
+
+    <form class="incident-form" (ngSubmit)="criar()">
+      <label>
+        Descrição resumida
+        <input
+          name="newShortDescription"
+          [(ngModel)]="novoIncidente.short_description"
+          maxlength="160"
+          placeholder="Resumo do problema"
+          required>
+      </label>
+
+      <label>
+        Descrição
+        <textarea
+          name="newDescription"
+          [(ngModel)]="novoIncidente.description"
+          rows="5"
+          placeholder="Descreva o incidente"></textarea>
+      </label>
+
+      <div class="field-row">
+        <label>
+          Impacto
+          <select name="newImpact" [(ngModel)]="novoIncidente.impact">
+            <option value="1">1 - Alto</option>
+            <option value="2">2 - Médio</option>
+            <option value="3">3 - Baixo</option>
+          </select>
+        </label>
+
+        <label>
+          Urgência
+          <select name="newUrgency" [(ngModel)]="novoIncidente.urgency">
+            <option value="1">1 - Alta</option>
+            <option value="2">2 - Média</option>
+            <option value="3">3 - Baixa</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit" [disabled]="criando || !novoIncidente.short_description.trim()">
+          {{ criando ? 'Criando...' : 'Criar incidente' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</main>

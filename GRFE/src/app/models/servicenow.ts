@@ -1,8 +1,8 @@
 export interface ServiceNowIncidentRequest {
   short_description: string;
-  description: string;
-  impact: string | number;
-  urgency: string | number;
+  description?: string;
+  impact?: string;
+  urgency?: string;
 }
 
 export interface ServiceNowIncident {
@@ -17,4 +17,15 @@ export interface ServiceNowIncident {
 
 export interface ServiceNowIncidentResponse {
   result: ServiceNowIncident;
+}
+
+export interface ServiceNowIncidentLookup {
+  disponivel: boolean;
+  sysId: string | null;
+  numero: string | null;
+  descricaoResumida: string | null;
+  descricao: string | null;
+  estado: string | null;
+  impacto: string | null;
+  urgencia: string | null;
 }

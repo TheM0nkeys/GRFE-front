@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   ServiceNowIncidentRequest,
+  ServiceNowIncidentLookup,
   ServiceNowIncidentResponse
 } from '../models/servicenow';
 import { API_BASE_URL } from './api.config';
@@ -25,5 +26,9 @@ export class ServiceNowService {
       `${this.apiUrl}/${encodeURIComponent(sysId)}`,
       dados
     );
+  }
+
+  consultarIncidente(numero: string): Observable<ServiceNowIncidentLookup> {
+    return this.http.get<ServiceNowIncidentLookup>(`${this.apiUrl}/${encodeURIComponent(numero)}`);
   }
 }
