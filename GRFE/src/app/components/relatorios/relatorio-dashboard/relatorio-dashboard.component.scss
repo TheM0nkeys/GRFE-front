@@ -1,0 +1,397 @@
+:host {
+  display: block;
+}
+
+.report-page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 30px clamp(18px, 4vw, 56px) 48px;
+  color: #233746;
+}
+
+.page-heading,
+.period-form-heading,
+.total-card,
+.report-card > header {
+  display: flex;
+}
+
+.page-heading {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 7px;
+  color: #008477;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 5px;
+  color: #17364b;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 750;
+  letter-spacing: -.03em;
+}
+
+.subtitle {
+  margin-bottom: 0;
+  color: #718394;
+  font-size: 14px;
+}
+
+.period-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #e1eaee;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.period-tabs button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #58717e;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.period-tabs button.active {
+  background: #e7f4f1;
+  color: #087c70;
+}
+
+.period-tabs button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.period-form {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(180px, .7fr) minmax(180px, .7fr) auto;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding: 20px;
+  border: 1px solid #e1eaee;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 22px #193c4b08;
+}
+
+.period-form-heading {
+  align-items: center;
+  gap: 12px;
+  align-self: center;
+}
+
+.form-icon,
+.card-icon,
+.summary-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.form-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #e7f4f1;
+  color: #168878;
+}
+
+.period-form-heading h2 {
+  margin: 0 0 4px;
+  color: #234456;
+  font-size: 14px;
+}
+
+.period-form-heading p {
+  margin: 0;
+  color: #83929b;
+  font-size: 11px;
+}
+
+.period-form label {
+  display: grid;
+  gap: 6px;
+  color: #506876;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.period-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 9px;
+  border: 1px solid #d5e0e5;
+  border-radius: 7px;
+  color: #314c5b;
+  font: inherit;
+}
+
+.button-primary {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 7px;
+  background: #087f75;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button-primary:hover {
+  background: #066a62;
+}
+
+.button-primary:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.report-summary {
+  display: grid;
+  grid-template-columns: minmax(240px, .75fr) 1.5fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.total-card,
+.period-chip {
+  min-height: 105px;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 13px;
+}
+
+.total-card {
+  background: linear-gradient(120deg, #087d73, #0b9584);
+  color: #fff;
+}
+
+.total-card p {
+  margin: 0 0 3px;
+  color: #d3efea;
+  font-size: 12px;
+}
+
+.total-card strong {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.summary-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #ffffff25;
+  font-size: 18px;
+}
+
+.period-chip {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  border: 1px solid #e1eaee;
+  background: #fff;
+}
+
+.period-chip span {
+  color: #82939d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.period-chip strong {
+  color: #365566;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.report-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #e1eaee;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 22px #193c4b08;
+}
+
+.report-card > header {
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: #e8f4fb;
+  color: #1683b3;
+}
+
+.card-icon.icon-purple {
+  background: #f0edfc;
+  color: #7562bd;
+}
+
+.card-icon.icon-orange {
+  background: #fff2e5;
+  color: #c97a34;
+}
+
+.card-icon.icon-green {
+  background: #e6f5ee;
+  color: #218b69;
+}
+
+.report-card h2 {
+  margin: 0 0 4px;
+  color: #234456;
+  font-size: 16px;
+}
+
+.report-card header p {
+  margin: 0;
+  color: #83929b;
+  font-size: 12px;
+}
+
+.ranking-list {
+  display: grid;
+  gap: 16px;
+}
+
+.ranking-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 7px;
+  color: #4a6270;
+  font-size: 13px;
+}
+
+.ranking-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking-label strong {
+  color: #1d4051;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #edf2f4;
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #188fb8, #42b2c2);
+}
+
+.progress-purple span {
+  background: linear-gradient(90deg, #7762c6, #a28cdd);
+}
+
+.progress-orange span {
+  background: linear-gradient(90deg, #d7833c, #eab366);
+}
+
+.progress-green span {
+  background: linear-gradient(90deg, #188b72, #46b694);
+}
+
+.empty-state,
+.state-message {
+  padding: 16px;
+  border-radius: 9px;
+  background: #f4f8f9;
+  color: #758894;
+  font-size: 14px;
+}
+
+.state-error {
+  background: #fff0ef;
+  color: #a43838;
+}
+
+@media (max-width: 940px) {
+  .period-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .period-form-heading {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .report-page {
+    padding: 24px 16px 36px;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .report-grid,
+  .report-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .period-form {
+    grid-template-columns: 1fr;
+  }
+
+  .period-form-heading {
+    grid-column: auto;
+  }
+
+  .period-chip {
+    min-height: 84px;
+  }
+}

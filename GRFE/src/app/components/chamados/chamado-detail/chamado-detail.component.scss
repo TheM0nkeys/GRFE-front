@@ -1,0 +1,133 @@
+.called-detail {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  color: #233746;
+}
+
+.called-detail h1 {
+  color: #17364b;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -.03em;
+}
+
+.detail-header,
+.detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.called-detail dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 16px;
+  padding: 20px;
+  border: 1px solid #e1eaee;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 5px 22px #193c4b08;
+}
+
+.called-detail dt {
+  font-weight: 700;
+}
+
+.called-detail dd {
+  margin: 0;
+}
+
+.called-detail button,
+.called-detail a {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #0d806d;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+}
+
+.called-detail button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.called-detail button:hover:not(:disabled),
+.called-detail a:hover {
+  background: #096b5c;
+}
+
+.called-detail button.danger {
+  background: #a82525;
+}
+
+.status-controls,
+.history-section {
+  margin-top: 24px;
+}
+
+.status-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-controls h2 {
+  flex-basis: 100%;
+}
+
+.history-entry {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-left: 3px solid #007bc2;
+  background: #f2f7fa;
+}
+
+.history-entry p:first-child {
+  color: #617581;
+  font-size: 13px;
+}
+
+.history-section form {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.history-section textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #b9c9d4;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.history-section form button {
+  justify-self: start;
+}
+
+.hint {
+  color: #617581;
+}
+
+@media (max-width: 580px) {
+  .detail-header,
+  .detail-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .called-detail dl {
+    grid-template-columns: 1fr;
+  }
+
+  .called-detail dd {
+    margin-bottom: 8px;
+  }
+}
