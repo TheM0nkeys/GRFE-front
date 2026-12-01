@@ -10,6 +10,7 @@ import { RelatorioDashboardComponent } from './components/relatorios/relatorio-d
 import { UsuariosComponent } from './components/usuarios/usuarios.component';
 import { EscalaComumComponent } from './components/escalas/escala-comum/escala-comum.component';
 import { MinhaContaComponent } from './components/minha-conta/minha-conta.component';
+import { ServiceNowComponent } from './components/servicenow/servicenow.component';
 import { adminGuard, authGuard } from './service/auth.guard';
 
 export const routes: Routes = [
@@ -28,6 +29,7 @@ export const routes: Routes = [
       { path: 'chamados/:id', component: ChamadoDetailComponent },
       { path: 'relatorios', component: RelatorioDashboardComponent },
       { path: 'minha-conta', component: MinhaContaComponent },
+      { path: 'servicenow', component: ServiceNowComponent },
       {
         path: 'admin/manipular',
         component: CadastrosComponent,
