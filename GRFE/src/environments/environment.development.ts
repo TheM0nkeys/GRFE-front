@@ -1,3 +1,3 @@
 export const environment = {
-  SERVIDOR: "/api"
+  SERVIDOR: `${window.location.protocol}//${window.location.hostname}:8080`
 };
